@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0716">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Harp Hero</title>
+<meta name="description" content="Blues Harp lernen mit Tonerkennung: Kapitel von Einzeltönen bis Bendings, Lieder im Guitar-Hero-Stil.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23ff5f1f%22/%3E%3Crect x=%224%22 y=%2213%22 width=%2224%22 height=%226%22 fill=%22%230b0716%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow+Condensed:wght@500;700;800&family=Barlow:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#0b0716;--bg2:#160d2b;--card:#1b1233;--line:#3a2a63;--ink:#f3eefc;--mute:#a99cc8;--blow:#2fb8ff;--draw:#ff8a1f;--bend:#ff3fb4;--gold:#ffd23f;--ok:#43f59a;--bad:#ff4d5e;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(1200px 500px at 15% -10%,#3b1666 0,transparent 60%),radial-gradient(900px 500px at 100% 0,#0d3b66 0,transparent 55%),var(--bg);min-height:100vh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2,h3{font-family:'Barlow Condensed',sans-serif;line-height:1.05;margin:0}
+button{font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.02em;color:var(--ink);background:#2a1d4d;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.hot{background:linear-gradient(180deg,#ff9a3c,#ff5f1f);border-color:#ffb36b;color:#1a0b00;box-shadow:0 0 18px #ff7a2a66}
+button.cool{background:linear-gradient(180deg,#45c6ff,#1679ff);border-color:#8fdcff;color:#001326;box-shadow:0 0 18px #2fb8ff55}
+button.ghost{background:transparent}
+button:disabled{opacity:.4}
+select,input{font:16px Barlow,sans-serif;color:var(--ink);background:#120b24;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 10px}
+textarea{width:100%;font:13px ui-monospace,monospace;color:var(--ink);background:#120b24;border:1px solid var(--line);border-radius:10px;padding:10px;min-height:80px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:5;background:#0b0716e6;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:12px;padding:10px 0}
+.logo{font:24px Bungee,sans-serif;background:linear-gradient(180deg,#fff 0,#ffd23f 45%,#ff5f1f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px #ff5f1f88);white-space:nowrap}
+.chip{margin-left:auto;font:700 14px 'Barlow Condensed';padding:6px 12px;border-radius:99px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.chip.on{color:#062b17;background:var(--ok);border-color:var(--ok)}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+nav button{flex:none;min-height:40px;border-radius:99px;padding:0 14px;background:transparent}
+nav button.act{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav button .lk{opacity:.6;font-weight:500}
+</style>
+<header><div class="wrap">
+  <div class="top"><span class="logo">HARP HERO</span><span class="chip" id="micChip">Mikro aus</span></div>
+  <nav id="nav"></nav>
+</div></header>
+
+<style>
+main{padding:20px 0 60px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;margin-bottom:24px}
+.hero h1{font:clamp(34px,6vw,52px)/1.02 Bungee,sans-serif;text-shadow:0 0 24px #ff5f1f66}
+.hero p{font-size:17px;max-width:60ch}
+.harpart{width:100%;height:auto;filter:drop-shadow(0 10px 30px #2fb8ff44)}
+@media(max-width:700px){.hero{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.card{background:linear-gradient(180deg,#22164099,#160d2b);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card h3{font-size:24px;margin-bottom:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.big{font:44px Bungee,sans-serif;line-height:1}
+.meter{height:10px;border-radius:9px;background:#120b24;border:1px solid var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ok),var(--gold),var(--bad))}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center}
+.gem{display:inline-grid;place-items:center;min-width:54px;height:30px;padding:0 8px;border-radius:8px;font:700 17px 'Barlow Condensed';color:#fff;box-shadow:0 0 12px currentColor inset}
+.gb{background:#0d5c88;border:2px solid var(--blow)}.gd{background:#8a3d00;border:2px solid var(--draw)}.gx{background:#86124f;border:2px solid var(--bend)}
+.chap{display:flex;gap:18px;align-items:flex-end;margin-bottom:18px;flex-wrap:wrap}
+.chap .num{font:clamp(70px,14vw,120px)/.8 Bungee;color:transparent;-webkit-text-stroke:2px var(--draw);text-shadow:0 0 30px #ff5f1f55}
+.chap h2{font-size:clamp(32px,5vw,46px)}
+.chap p{margin:6px 0 0;max-width:62ch}
+.items{display:grid;gap:12px}
+.it{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center}
+.it .tag{font:700 13px 'Barlow Condensed';color:var(--gold);letter-spacing:.04em}
+.it h3{font-size:26px}
+.it .meta{color:var(--mute);font-size:15px}
+.stars{font-size:26px;letter-spacing:2px;color:#3a2a63;white-space:nowrap}.stars b{color:var(--gold);text-shadow:0 0 10px #ffd23f88;font-weight:400}
+.it .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;min-height:42px;padding:0 12px}
+.seg button.act{background:var(--ink);color:var(--bg)}
+.it.locked>*:not(.lockbar){opacity:.35;pointer-events:none}
+.lockbar{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--mute);font-size:15px}
+details summary{cursor:pointer;color:var(--blow);font-weight:600}
+.txt p{margin:8px 0}.txt ul{margin:6px 0;padding-left:20px}
+.done{color:var(--ok);font-weight:700}
+.set{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+.set label{font-weight:600}.set small{display:block;color:var(--mute);font-weight:400}
+</style>
+<main><div class="wrap" id="view"></div></main>
+
+<style>
+.ov{position:fixed;inset:0;z-index:20;background:var(--bg);display:none}
+.ov.show{display:block}
+#game{background:#05030c}
+#stage{position:absolute;inset:0;perspective:700px;overflow:hidden}
+#cv{position:absolute;left:0;right:0;bottom:0;top:46px;width:100%;height:calc(100% - 46px);transform-origin:50% 100%;transform:rotateX(14deg)}
+.hud{position:absolute;left:0;right:0;top:0;height:46px;display:flex;align-items:center;gap:10px;padding:0 max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));background:linear-gradient(180deg,#000c,#0000);z-index:2}
+.hud button{min-height:36px;padding:0 12px;font-size:15px}
+.hud .t{font:700 17px 'Barlow Condensed';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud .sc{margin-left:auto;font:20px Bungee;color:var(--gold);white-space:nowrap}
+.hud .cb{font:700 16px 'Barlow Condensed';color:var(--blow);white-space:nowrap;min-width:84px}
+.hud .det{font:700 16px 'Barlow Condensed';white-space:nowrap;min-width:92px;color:var(--mute)}
+.center{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:3}
+.center .cd{font:96px Bungee;color:#fff;text-shadow:0 0 30px var(--draw)}
+.center .wait{font:700 22px 'Barlow Condensed';background:#000a;padding:8px 16px;border-radius:12px}
+.rot{position:absolute;inset:auto 0 12px 0;text-align:center;color:var(--gold);font-weight:700;z-index:3;display:none}
+@media (orientation:portrait){.rot{display:block}}
+.modal{position:fixed;inset:0;z-index:40;background:#000b;display:none;place-items:center;padding:16px}
+.modal.show{display:grid}
+.box{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:22px;max-width:520px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 20px 60px #000}
+.box h2{font-size:32px;margin-bottom:8px}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0;text-align:center}
+.res div{background:#120b24;border-radius:12px;padding:10px}.res b{display:block;font:26px Bungee}
+.bigstars{font-size:54px;text-align:center;letter-spacing:6px;color:#3a2a63}.bigstars b{color:var(--gold);text-shadow:0 0 20px #ffd23f;font-weight:400}
+</style>
+<div class="ov" id="game">
+  <div id="stage"><canvas id="cv"></canvas></div>
+  <div class="hud">
+    <button id="gExit" class="ghost">Ende</button>
+    <button id="gPause" class="ghost">Pause</button>
+    <button id="gHear" class="ghost">Ton hören</button>
+    <span class="t" id="gTitle"></span>
+    <span class="det" id="gDet"></span>
+    <span class="cb" id="gCombo"></span>
+    <span class="sc" id="gScore">0</span>
+  </div>
+  <div class="center" id="gCenter"></div>
+  <div class="rot">Tipp: Gerät quer halten</div>
+</div>
+
+<style>
+#hold .in{max-width:760px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 16px;height:100%;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.steps{display:flex;flex-wrap:wrap;gap:6px}
+.steps span{font:700 15px 'Barlow Condensed';padding:4px 10px;border-radius:8px;border:1px solid var(--line);color:var(--mute)}
+.steps span.cur{color:var(--bg);background:var(--gold);border-color:var(--gold)}.steps span.ok{color:var(--ok);border-color:var(--ok)}
+.target{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.target .gem{font-size:44px;height:80px;min-width:130px;border-radius:16px}
+.comb{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;background:linear-gradient(180deg,#d9dde6,#8b93a3);padding:8px;border-radius:12px}
+.comb span{height:34px;border-radius:5px;background:#1b1233;color:#a99cc8;display:grid;place-items:center;font:700 15px 'Barlow Condensed'}
+.comb span.on{background:var(--gold);color:#000;box-shadow:0 0 14px var(--gold)}
+.comb span.me{outline:3px solid var(--ok)}
+.tune{position:relative;height:56px;border-radius:12px;background:linear-gradient(90deg,#ff4d5e33,#43f59a55 40%,#43f59a55 60%,#ff4d5e33);border:1px solid var(--line)}
+.tune .mid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#fff8}
+.tune .nd{position:absolute;top:6px;bottom:6px;width:6px;margin-left:-3px;border-radius:3px;background:var(--gold);box-shadow:0 0 12px var(--gold);left:50%;transition:left .08s}
+.tune .lb{position:absolute;bottom:-22px;font-size:13px;color:var(--mute)}
+.prog{height:16px;border-radius:9px;background:#120b24;border:1px solid var(--line);overflow:hidden}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blow),var(--ok))}
+</style>
+<div class="ov" id="hold"><div class="in">
+  <div class="row" style="margin:0"><h2 id="hTitle" style="font-size:30px;margin-right:auto"></h2><button id="hHear">Ton hören</button><button id="hSkip" class="ghost">Überspringen</button><button id="hExit" class="ghost">Beenden</button></div>
+  <div class="steps" id="hSteps"></div>
+  <div class="target"><span class="gem" id="hGem"></span><div><div id="hWhat" style="font:700 24px 'Barlow Condensed'"></div><div class="mute" id="hDet">Spiel den Ton und halte ihn.</div></div></div>
+  <div class="comb" id="hComb"></div>
+  <div class="tune"><span class="mid"></span><span class="nd" id="hNd"></span><span class="lb" style="left:4px">zu tief</span><span class="lb" style="right:4px">zu hoch</span></div>
+  <div style="margin-top:14px" class="prog"><i id="hProg"></i></div>
+</div></div>
+
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+/* ---------- Harp ---------- */
+const B=[60,64,67,72,76,79,84,88,91,96],D=[62,67,71,74,77,81,83,86,89,93];
+const MAXB={1:1,2:2,3:3,4:1,6:1};
+const KEYS={G:-5,A:-3,Bb:-2,C:0,D:2,E:4,F:5};
+const NN=['C','Cis','D','Es','E','F','Fis','G','As','A','B','H'];
+const nname=m=>NN[((Math.round(m)%12)+12)%12]+(Math.floor(Math.round(m)/12)-1);
+function parseTab(t){const m=/^(-?)(\d+)('*)$/.exec(t);if(!m)throw Error('Tab '+t);const draw=!!m[1],hole=+m[2],bend=m[3].length;return{t,draw,hole,bend,midi:(draw?D:B)[hole-1]-bend}}
+function parseSeq(s){const notes=[];let b=0;for(const tok of s.trim().split(/\s+/)){const i=tok.lastIndexOf(':'),tab=tok.slice(0,i),d=+tok.slice(i+1);if(tab!=='r'){const ts=tab[0]==='['?tab.slice(1,-1).split(','):[tab];notes.push({start:b,dur:d,tabs:ts.map(parseTab)})}b+=d}return{notes,len:b}}
+const ALL=[];for(let h=1;h<=10;h++){ALL.push(parseTab(''+h));ALL.push(parseTab('-'+h));for(let k=1;k<=(MAXB[h]||0);k++)ALL.push(parseTab('-'+h+"'".repeat(k)))}
+const PROG=[0,0,0,0,5,5,0,0,7,5,0,7];
+const by12=f=>PROG.map((p,i)=>f(p===0?'I':p===5?'IV':'V',i)).join(' ');
+const tabWord=x=>x.bend?`Loch ${x.hole} ziehen + ${x.bend===1?'Halbton':x.bend===2?'Ganzton':'1½ Töne'} runterbenden`:`Loch ${x.hole} ${x.draw?'ziehen':'blasen'}`;
+const gemCls=x=>x.bend?'gx':x.draw?'gd':'gb';
+
+/* ---------- Kapitel ---------- */
+const CH=[
+{n:1,title:'Wiedereinstieg',intro:'Harp richtig halten, entspannt atmen und vor allem: saubere Einzeltöne. Alles in der Mitte der Harp, Loch 4 bis 7.',items:[
+ {type:'tech',id:'t-haltung',title:'Haltung & Atmung',hold:1.2,steps:'4 -4 4 -4',text:`<p>Die Harp liegt in der linken Hand, <b>Zahlen nach oben</b>, Loch 1 (tiefe Töne) links. Die rechte Hand bildet dahinter eine lockere Schale.</p><ul><li>Nicht pusten oder saugen: <b>durch die Harp atmen</b>, als würdest du ruhig Luft holen.</li><li>Die Luft kommt aus dem Bauch, Schultern bleiben locker.</li><li>Lippen weit über die Harp schieben, nicht nur vorne antippen.</li></ul><p>Übung: Loch 4 blasen und ziehen, jeweils kurz halten.</p>`},
+ {type:'tech',id:'t-einzel',title:'Saubere Einzeltöne',hold:1.2,steps:'4 5 6 -4 -5 -6',text:`<p>Zwei Methoden, die du kennen solltest:</p><ul><li><b>Lippen spitzen (Pucker)</b>: Lippen formen eine kleine Öffnung wie beim Pfeifen. Einfacher Einstieg.</li><li><b>Zungenblock</b>: Mund über 4 Löcher, die Zunge deckt die linken 3 ab. Später wichtig für Blues-Sounds.</li></ul><p>Klingt es „matschig“, erwischst du zwei Löcher. Lippen ein wenig enger machen und die Harp minimal verschieben.</p>`},
+ {type:'song',id:'s-lang',title:'Lange Töne',sub:'Halten, wechseln, ruhig atmen',bpm:70,seq:'4:2 -4:2 5:2 -5:2 6:2 -5:2 5:2 -4:2 4:4'},
+ {type:'song',id:'s-leiter',title:'C-Dur-Tonleiter',sub:'Rauf und runter in der Mitte',bpm:72,seq:'4:1 -4:1 5:1 -5:1 6:1 -6:1 -7:1 7:2 r:1 7:1 -7:1 -6:1 6:1 -5:1 5:1 -4:1 4:2'},
+ {type:'song',id:'s-spruenge',title:'Sprünge',sub:'Gezielt Löcher treffen',bpm:70,seq:'4:1 5:1 4:1 6:1 4:1 5:1 6:2 -4:1 -5:1 -4:1 -6:1 5:1 -4:1 4:2'}
+]},
+{n:2,title:'Erste Melodien',intro:'Bekannte Kinder- und Volkslieder. Jetzt kommt Rhythmus dazu: Töne sauber neu anstoßen, ohne die Luft abzureißen.',items:[
+ {type:'tech',id:'t-rhythmus',title:'Rhythmus & Zungenstoß',hold:.9,steps:'5 -5 6 -6 6 5',text:`<p>Wiederholte Töne trennst du nicht mit dem Atem, sondern mit der Zunge:</p><ul><li>Beim Blasen leise <b>„ta“</b> denken, beim Ziehen <b>„da“</b> oder „ka“.</li><li>Die Luft fließt weiter, die Zunge tippt nur kurz.</li></ul><p>So klingen Lieder wie „Alle meine Entchen“ klar und rhythmisch.</p>`},
+ {type:'song',id:'s-entchen',title:'Alle meine Entchen',sub:'Kinderlied, traditionell',bpm:92,seq:'4:1 -4:1 5:1 -5:1 6:2 6:2 -6:1 -6:1 -6:1 -6:1 6:4 -6:1 -6:1 -6:1 -6:1 6:4 -5:1 -5:1 -5:1 -5:1 5:2 5:2 -4:1 -4:1 -4:1 -4:1 4:4'},
+ {type:'song',id:'s-haenschen',title:'Hänschen klein',sub:'Kinderlied, traditionell',bpm:100,seq:'6:1 5:1 5:2 -5:1 -4:1 -4:2 4:1 -4:1 5:1 -5:1 6:1 6:1 6:2 6:1 5:1 5:2 -5:1 -4:1 -4:2 4:1 5:1 6:1 6:1 4:4 -4:1 -4:1 -4:1 -4:1 -4:1 5:1 -5:2 5:1 5:1 5:1 5:1 5:1 -5:1 6:2 6:1 5:1 5:2 -5:1 -4:1 -4:2 4:1 5:1 6:1 6:1 4:4'},
+ {type:'song',id:'s-weihnacht',title:'Morgen kommt der Weihnachtsmann',sub:'Volkslied, traditionell',bpm:92,seq:'4:1 4:1 6:1 6:1 -6:1 -6:1 6:2 -5:1 -5:1 5:1 5:1 -4:1 -4:1 4:2 6:1 6:1 -5:1 -5:1 5:1 5:1 -4:2 6:1 6:1 -5:1 -5:1 5:1 5:1 -4:2 4:1 4:1 6:1 6:1 -6:1 -6:1 6:2 -5:1 -5:1 5:1 5:1 -4:1 -4:1 4:2'},
+ {type:'song',id:'s-ode',title:'Ode an die Freude',sub:'Beethoven, 9. Sinfonie',bpm:100,seq:'5:1 5:1 -5:1 6:1 6:1 -5:1 5:1 -4:1 4:1 4:1 -4:1 5:1 5:1.5 -4:.5 -4:2 5:1 5:1 -5:1 6:1 6:1 -5:1 5:1 -4:1 4:1 4:1 -4:1 5:1 -4:1.5 4:.5 4:2'}
+]},
+{n:3,title:'Volkslieder & Spirituals',intro:'Größerer Tonumfang, schnellere Wechsel und das obere Register, wo Blasen und Ziehen die Rollen tauschen.',items:[
+ {type:'tech',id:'t-oben',title:'Das obere Register',hold:1,steps:'7 -8 8 9 8 -8 7',text:`<p>Ab Loch 7 ändert sich die Logik: Bis Loch 6 ist der <b>Ziehton</b> der höhere, ab Loch 7 der <b>Blaston</b>.</p><ul><li>Die C-Dur-Tonleiter oben: 7, −8, 8, −9, 9, −10, 10.</li><li>Hohe Töne brauchen weniger Luft. Ganz sanft atmen, sonst quietscht es.</li></ul>`},
+ {type:'song',id:'s-susanna',title:'Oh! Susanna',sub:'Stephen Foster, 1848',bpm:110,seq:'4:.5 -4:.5 5:1 6:1 6:1.5 -6:.5 6:1 5:1 4:1.5 -4:.5 5:1 5:1 -4:1 4:1 -4:3 4:.5 -4:.5 5:1 6:1 6:1.5 -6:.5 6:1 5:1 4:1.5 -4:.5 5:1 5:1 -4:1 -4:1 4:3'},
+ {type:'song',id:'s-saints',title:'When the Saints',sub:'Spiritual, traditionell',bpm:112,seq:'r:1 4:1 5:1 -5:1 6:4 r:1 4:1 5:1 -5:1 6:4 r:1 4:1 5:1 -5:1 6:2 5:2 4:2 5:2 -4:4 r:2 5:1 5:1 -4:2 4:3 4:1 5:2 6:2 6:1 -5:3 r:1 5:1 -5:1 6:2 5:2 4:2 -4:2 4:4'},
+ {type:'song',id:'s-jingle',title:'Jingle Bells',sub:'J. L. Pierpont, 1857',bpm:116,seq:'5:1 5:1 5:2 5:1 5:1 5:2 5:1 6:1 4:1.5 -4:.5 5:4 -5:1 -5:1 -5:1.5 -5:.5 -5:1 5:1 5:1 5:.5 5:.5 5:1 -4:1 -4:1 5:1 -4:2 6:2 5:1 5:1 5:2 5:1 5:1 5:2 5:1 6:1 4:1.5 -4:.5 5:4 -5:1 -5:1 -5:1 -5:1 -5:1 5:1 5:1 5:.5 5:.5 6:1 6:1 -5:1 -4:1 4:4'},
+ {type:'song',id:'s-grace',title:'Amazing Grace',sub:'Spiritual, im oberen Register',bpm:84,seq:'6:1 7:2 8:.5 7:.5 8:2 -8:1 7:2 -6:1 6:2 6:1 7:2 8:.5 7:.5 8:2 -8:1 9:5 8:1 9:2 8:.5 9:.5 9:2 8:1 7:2 6:1 -6:1.5 7:.5 -6:1 6:2 6:1 7:2 8:.5 7:.5 8:2 -8:1 7:5'}
+]},
+{n:4,title:'Blues in 2. Position',intro:'Jetzt wird es Blues: Auf der C-Harp spielst du in G. Der Grundton sitzt auf −2, fast alles wird gezogen. Mit Begleitband im 12-Takt-Schema.',items:[
+ {type:'tech',id:'t-cross',title:'Cross Harp: die 2. Position',hold:1.1,steps:'-2 -3 -4 4 -2',text:`<p>Blues-Spieler nutzen die C-Harp meistens in <b>G</b>, das nennt man 2. Position oder „Cross Harp“.</p><ul><li><b>Grundton: −2</b> (gleich hoch wie 3 geblasen).</li><li>Die wichtigsten Töne liegen auf den Ziehkanälen 1 bis 4. Genau dort kann man später benden.</li><li>Das 12-Takt-Schema: 4 Takte I, 2 Takte IV, 2 Takte I, dann V, IV, I, V.</li></ul><p>Akkorde wie <span class="gem gd">-1-2-3</span> spielst du mit breitem Mund über drei Löcher. Bewertet wird dabei großzügig.</p>`},
+ {type:'song',id:'s-grund',title:'Grundton-Groove',sub:'12 Takte, ein Ton pro Akkord',bpm:80,backing:true,seq:by12(c=>c==='I'?'-2:4':c==='IV'?'4:4':'-4:4')},
+ {type:'song',id:'s-train',title:'Zug-Shuffle',sub:'Akkorde im Shuffle',bpm:80,backing:true,seq:by12(c=>c==='I'?'[-1,-2,-3]:1 [-1,-2,-3]:1 [1,2,3]:1 [-1,-2,-3]:1':c==='IV'?'[1,2,3]:2 [1,2,3]:2':'[-3,-4]:2 [-3,-4]:2')},
+ {type:'song',id:'s-lick',title:'Erster Blues-Lick',sub:'12 Takte ohne Bendings',bpm:80,backing:true,seq:'-2:1 -3:1 -4:2 4:1 -4:1 -3:1 -2:1 -2:4 r:2 -3:1 -4:1 4:2 5:2 4:1 -3:1 -2:2 -2:1 -3:1 -4:2 -3:1 -2:3 -4:2 5:2 4:2 -3:2 -2:4 -1:2 r:2'},
+ {type:'song',id:'s-call',title:'Call & Response',sub:'Frage, Antwort, 12 Takte',bpm:84,backing:true,seq:'-4:1 5:1 -4:1 4:1 -2:4 -4:1 5:1 -4:1 4:1 -2:4 4:1 5:1 4:1 -3:1 4:4 -4:1 5:1 -4:1 4:1 -2:4 -4:2 5:2 4:1 -3:1 -2:2 -2:4 -1:4'}
+]},
+{n:5,title:'Bendings & Riffs',intro:'Das Herz des Blues: Töne nach unten ziehen. Erst mit dem Bend-Messer üben, dann in Licks und Riffs einsetzen.',items:[
+ {type:'tech',id:'t-bend1',title:'Bending-Technik',hold:1,steps:"-4 -4' -4 -1 -1' -6 -6'",text:`<p>Beim Benden ziehst du einen Ton tiefer, nicht durch mehr Kraft, sondern durch die <b>Form deines Mundraums</b>:</p><ul><li>Langsam von <b>„i“</b> zu <b>„u“</b> wechseln, als würdest du „ihuu“ flüstern.</li><li>Die Zunge geht nach hinten unten, der Kiefer sinkt etwas.</li><li>Nicht stärker saugen! Der Luftstrom bleibt sanft.</li></ul><p>Am besten erst im Tab <b>Bend-Messer</b> herantasten, dort siehst du die Nadel wandern.</p>`},
+ {type:'tech',id:'t-bend2',title:'Tiefe Bendings auf 2 und 3',hold:1,steps:"-2 -2' -2'' -3 -3' -3''",text:`<p>Loch 2 und 3 lassen sich weiter benden, bis zu einem Ganzton (−2'') bzw. 1½ Tönen (−3''').</p><ul><li>−3' ist die „Blue Note“ in G-Blues: der wichtigste Bend überhaupt.</li><li>Je tiefer der Bend, desto weiter hinten im Hals sitzt das „u“.</li></ul>`},
+ {type:'song',id:'s-bluesscale',title:'Blues-Tonleiter',sub:"G-Blues mit −3' und −4'",bpm:72,backing:true,seq:"-2:1 -3':1 4:1 -4':1 -4:1 -5:1 6:2 6:1 -5:1 -4:1 -4':1 4:1 -3':1 -2:2 -2:1 -3':1 4:1 -4':1 -4:1 -5:1 6:2 6:1 -5:1 -4:1 -4':1 4:1 -3':1 -2:2"},
+ {type:'song',id:'s-bendlick',title:'Bend-Lick',sub:'12 Takte Blues mit Bendings',bpm:76,backing:true,seq:"-3':1 -2:1 -3':1 -4:1 4:1 -4':1 -4:2 -3':.5 -3:.5 -2:3 r:4 4:1 -4':1 -4:2 -4':1 4:1 -3':2 -2:1 -3':1 -2:2 r:4 -4:2 -4':1 4:1 -3':2 -2:2 -2:1 -3':1 -4:1 -3':1 -2:2 r:2"},
+ {type:'song',id:'s-boogie',title:'Boogie-Riff',sub:'Laufender Riff durchs 12-Takt-Schema',bpm:80,backing:true,seq:by12((c,i)=>c==='I'?'-2:.5 -3:.5 -4:.5 5:.5 -5:.5 5:.5 -4:.5 -3:.5':c==='IV'?'4:.5 5:.5 6:.5 -6:.5 6:.5 5:.5 4:.5 5:.5':"-4:2 -4':1 4:1")}
+]}];
+const ORDER=[];CH.forEach(c=>c.items.forEach(it=>{it.ch=c.n;ORDER.push(it);if(it.type==='song'){const p=parseSeq(it.seq);it.notes=p.notes;it.len=p.len}else it.tabs=it.steps.split(' ').map(parseTab)}));
+
+/* ---------- Speicher ---------- */
+const KEY='harpHero.v1';
+const DEF={stars:{},best:{},practiced:{},done:{},open:{},check:false,tempo:{},view:'start',set:{tol:40,lat:80,metro:true,backing:true,key:'C',sens:'mid'}};
+let S=JSON.parse(JSON.stringify(DEF));
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)S={...S,...v,set:{...S.set,...(v.set||{})}}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const keyOff=()=>KEYS[S.set.key]||0;
+const isDone=it=>it.type==='tech'?!!S.done[it.id]:(S.stars[it.id]||0)>=2;
+function unlocked(it){const i=ORDER.indexOf(it);if(i===0||S.open[it.id]||isDone(ORDER[i-1]))return true;return S.check&&it===CH[1].items[0]}
+
+/* ---------- Audio ---------- */
+let ac,master,analyser,abuf,micOn=false,noise;
+const mf=m=>440*2**((m-69)/12);
+function actx(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;ac=new C();master=ac.createGain();master.gain.value=.8;master.connect(ac.destination);noise=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(ac.state==='suspended')ac.resume();return ac}
+async function startMic(){actx();if(micOn)return true;if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){micErr('Dieser Browser erlaubt hier kein Mikrofon. Öffne Harp Hero über die https-Adresse in Safari oder Silk.');return false}
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});const src=ac.createMediaStreamSource(st);analyser=ac.createAnalyser();analyser.fftSize=2048;src.connect(analyser);abuf=new Float32Array(2048);micOn=true;$('#micChip').textContent='Mikro an';$('#micChip').classList.add('on');return true}
+ catch(e){micErr(e&&e.name==='NotAllowedError'?'Der Mikrofon-Zugriff wurde abgelehnt. Erlaube ihn in den Browser-Einstellungen für diese Seite (iPhone: Einstellungen › Safari › Mikrofon) und lade neu.':'Das Mikrofon konnte nicht gestartet werden ('+(e&&e.name||'Fehler')+').');return false}}
+function micErr(t){modal(`<h2>Kein Mikrofon</h2><p>${t}</p><div class="row"><button class="hot" data-close>OK</button></div>`)}
+function env(g,t,a,v,dec){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec)}
+function tone(m,t,dur,vol=.16){const a=ac,f=mf(m),o1=a.createOscillator(),o2=a.createOscillator(),lp=a.createBiquadFilter(),g=a.createGain(),l=a.createOscillator(),lg=a.createGain(),h=a.createGain();o1.type='sawtooth';o2.type='square';o1.frequency.value=f;o2.frequency.value=f*1.004;lp.type='lowpass';lp.frequency.value=Math.min(5000,f*4);lp.Q.value=3;l.frequency.value=5.5;lg.gain.value=f*.005;l.connect(lg);lg.connect(o1.frequency);lg.connect(o2.frequency);h.gain.value=.5;o1.connect(lp);o2.connect(h);h.connect(lp);lp.connect(g);g.connect(master);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.04);g.gain.setValueAtTime(vol,t+Math.max(.05,dur-.07));g.gain.linearRampToValueAtTime(0,t+dur);for(const o of[o1,o2,l]){o.start(t);o.stop(t+dur+.05)}}
+function click(t,acc){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=acc?1600:1050;o.connect(g);g.connect(master);env(g,t,.002,acc?.35:.22,.05);o.start(t);o.stop(t+.08)}
+function kick(t){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);o.connect(g);g.connect(master);env(g,t,.003,.7,.28);o.start(t);o.stop(t+.32)}
+function nz(t,hp,v,dec){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;f.type='highpass';f.frequency.value=hp;s.connect(f);f.connect(g);g.connect(master);env(g,t,.002,v,dec);s.start(t);s.stop(t+dec+.05)}
+function bassN(m,t,dur){const o=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';o.frequency.value=mf(m);lp.type='lowpass';lp.frequency.value=420;o.connect(lp);lp.connect(g);g.connect(master);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.01);g.gain.exponentialRampToValueAtTime(.05,t+dur*.9);g.gain.linearRampToValueAtTime(0,t+dur);o.start(t);o.stop(t+dur+.02)}
+const BOOG=[0,4,7,9];
+function beatSounds(b,t,spb,o){const bb=((b%4)+4)%4;if(b<0){click(t,bb===0);return}
+ if(o.backing){const root=43+keyOff()+PROG[Math.floor(b/4)%12];if(bb%2===0)kick(t);else nz(t,1800,.28,.14);nz(t,7000,.08,.04);nz(t+spb*2/3,7000,.05,.03);bassN(root+BOOG[bb],t,spb*.9)}
+ else if(o.metro)click(t,bb===0)}
+
+/* ---------- Tonerkennung (YIN) ---------- */
+const YW=1024;let yd=new Float32Array(512),hist=[],level=0;
+function yin(x,sr){const minT=Math.floor(sr/2400),maxT=Math.min(Math.floor(sr/180),x.length-YW-1);if(yd.length<maxT+2)yd=new Float32Array(maxT+2);const d=yd;d[0]=1;let sum=0;
+ for(let t=1;t<=maxT;t++){let s=0;for(let i=0;i<YW;i++){const v=x[i]-x[i+t];s+=v*v}sum+=s;d[t]=sum?s*t/sum:1}
+ let tau=-1;for(let t=minT;t<=maxT;t++){if(d[t]<.15){while(t+1<=maxT&&d[t+1]<d[t])t++;tau=t;break}}
+ if(tau<0){let mn=1,mt=-1;for(let t=minT;t<=maxT;t++)if(d[t]<mn){mn=d[t];mt=t}if(mn<.3)tau=mt;else return null}
+ if(tau>minT&&tau<maxT){const a=d[tau-1],b=d[tau],c=d[tau+1],den=a-2*b+c;if(den)tau+=.5*(a-c)/den}return sr/tau}
+function detect(){if(!micOn)return null;analyser.getFloatTimeDomainData(abuf);let r=0;for(let i=0;i<abuf.length;i++)r+=abuf[i]*abuf[i];r=Math.sqrt(r/abuf.length);level=r;
+ if(r<{low:.02,mid:.01,high:.005}[S.set.sens]){hist=[];return null}const f=yin(abuf,ac.sampleRate);if(!f){hist=[];return null}
+ hist.push(69+12*Math.log2(f/440));if(hist.length>3)hist.shift();const s=[...hist].sort((a,b)=>a-b);return s[Math.floor(s.length/2)]}
+function nearest(m){let best=null,bd=9;for(const x of ALL){const d=Math.abs(x.midi+keyOff()-m);if(d<bd||(d===bd&&!x.draw)){bd=d;best=x}}return bd<.6?best:null}
+const matchTab=(x,m)=>Math.abs(x.midi+keyOff()-m)*100<=S.set.tol;
+const matchNote=(n,m)=>m!=null&&n.tabs.some(x=>matchTab(x,m));
+
+/* ---------- Modal ---------- */
+function modal(html){$('#mbox').innerHTML=html;$('#modal').classList.add('show');return $('#mbox')}
+const closeModal=()=>$('#modal').classList.remove('show');
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.hasAttribute('data-close'))closeModal()});
+
+/* ---------- Navigation & Ansichten ---------- */
+const VIEWS=[['start','Start'],...CH.map(c=>['k'+c.n,c.n+' '+c.title]),['bend','Bend-Messer'],['set','Einstellungen']];
+function chUnlocked(c){return c.items.some(unlocked)}
+function renderNav(){$('#nav').innerHTML=VIEWS.map(([v,l])=>{const c=v[0]==='k'?CH[+v.slice(1)-1]:null;return`<button data-v="${v}" class="${S.view===v?'act':''}">${l}${c&&!chUnlocked(c)?' <span class="lk">(gesperrt)</span>':''}</button>`}).join('')}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){go(b.dataset.v)}});
+function go(v){S.view=v;save();stopBend();renderNav();render();window.scrollTo(0,0);const b=$(`#nav [data-v="${v}"]`);if(b)b.scrollIntoView({inline:'center',block:'nearest'})}
+const starStr=n=>'<span class="stars">'+[1,2,3].map(i=>i<=n?'<b>★</b>':'★').join('')+'</span>';
+function nextItem(){return ORDER.find(it=>unlocked(it)&&!isDone(it))}
+
+function render(){const v=S.view,el=$('#view');
+ if(v==='start'){const nx=nextItem(),totS=Object.values(S.stars).reduce((a,b)=>a+b,0);
+  el.innerHTML=`<section class="hero"><div><h1>Blues Harp.<br>Neu gelernt.</h1><p>Von den ersten sauberen Einzeltönen bis zu Bendings im 12-Takt-Blues. Harp Hero hört über das Mikrofon zu und bewertet jeden Ton – im Übungsmodus geduldig, im Auftritt im Takt.</p><div class="row"><button class="hot" id="goNext">${nx?'Weiter: '+nx.title:'Alles geschafft – frei spielen'}</button><span class="mute">${totS} von ${ORDER.filter(i=>i.type==='song').length*3} Sternen</span></div></div>${harpSVG()}</section>
+  <div class="grid">
+   <div class="card"><h3>1 · Mikro-Test</h3><p class="mute">Spiel einen Ton. Hier siehst du, welches Loch erkannt wird.</p><div class="row"><span class="big" id="mtTab">–</span><span class="mute" id="mtHz"></span></div><div class="meter" style="margin-top:12px"><i id="mtLvl"></i></div><div class="row"><button class="cool" id="mtStart">${micOn?'Mikro läuft':'Mikro starten'}</button></div></div>
+   <div class="card"><h3>2 · Einstiegs-Check</h3><p>Halte nacheinander 7 Töne in der Mitte der Harp. Schaffst du alle, ist <b>Kapitel 2</b> sofort freigeschaltet.</p><div class="row"><button class="hot" id="ckStart">Check starten</button>${S.check?'<span class="done">✓ bestanden</span>':''}</div></div>
+   <div class="card"><h3>So liest du die Noten</h3><div class="legend"><span class="gem gb">4</span><span>Loch 4 <b>blasen</b> (blau)</span><span class="gem gd">-4</span><span>Loch 4 <b>ziehen</b> (orange)</span><span class="gem gx">-4'</span><span>ziehen und <b>benden</b>, ' = Halbton</span><span class="gem gd">-1-2-3</span><span>Akkord über mehrere Löcher</span></div></div>
+   <div class="card"><h3>Gut zu wissen</h3><ul class="txt" style="margin:0;padding-left:20px"><li><b>Üben</b> wartet, bis du triffst. <b>Auftritt</b> läuft im Takt und vergibt Sterne.</li><li>2 Sterne schalten das nächste Stück frei.</li><li>Für Begleitung und Metronom: <b>Kopfhörer</b>, damit das Mikro nur dich hört.</li><li>Am besten quer halten.</li></ul></div>
+  </div>`;
+  $('#goNext').onclick=()=>{if(nx)go('k'+nx.ch)};
+  $('#mtStart').onclick=async()=>{if(await startMic()){$('#mtStart').textContent='Mikro läuft';loopMic()}};
+  $('#ckStart').onclick=()=>startHold({title:'Einstiegs-Check',tabs:'4 -4 5 -5 6 -6 7'.split(' ').map(parseTab),hold:1,onDone:ok=>{if(ok){S.check=true;save();renderNav();render();modal('<h2>Bestanden!</h2><p>Kapitel 2 „Erste Melodien“ ist freigeschaltet. Kapitel 1 kannst du trotzdem jederzeit spielen.</p><div class="row"><button class="hot" data-close>Super</button></div>')}}});
+  if(micOn)loopMic();return}
+ if(v[0]==='k'){const c=CH[+v.slice(1)-1];const sStars=c.items.filter(i=>i.type==='song').reduce((a,i)=>a+(S.stars[i.id]||0),0),max=c.items.filter(i=>i.type==='song').length*3;
+  el.innerHTML=`<div class="chap"><span class="num">${c.n}</span><div><h2>${c.title}</h2><p>${c.intro}</p><p class="mute">${sStars} / ${max} Sterne</p></div></div><div class="items">${c.items.map(itemHTML).join('')}</div>`;return}
+ if(v==='bend'){el.innerHTML=bendHTML();initBend();return}
+ if(v==='set'){el.innerHTML=setHTML();initSet()}}
+
+function itemHTML(it){const lock=!unlocked(it),i=ORDER.indexOf(it),prev=ORDER[i-1];
+ const lb=lock?`<div class="lockbar">Gesperrt: ${prev.type==='song'?'2 Sterne bei':'Übung'} „${prev.title}“ schaltet frei.<button data-open="${it.id}">Trotzdem öffnen</button></div>`:'';
+ if(it.type==='tech')return`<div class="card it ${lock?'locked':''}"><div><div class="tag">TECHNIK</div><h3>${it.title}</h3></div><div>${S.done[it.id]?'<span class="done">✓ geschafft</span>':''}</div><div class="acts" style="display:block"><details ${S.done[it.id]?'':'open'}><summary>Erklärung</summary><div class="txt">${it.text}</div></details><div class="row"><button class="hot" data-ex="${it.id}">Übung starten</button><span class="mute">Töne: ${it.steps.split(' ').map(t=>`<span class="gem ${gemCls(parseTab(t))}" style="min-width:0;height:24px;font-size:14px">${t}</span>`).join(' ')}</span></div></div>${lb}</div>`;
+ const tp=S.tempo[it.id]||100;
+ return`<div class="card it ${lock?'locked':''}"><div><div class="tag">LIED${it.backing?' · MIT BAND':''}</div><h3>${it.title}</h3><div class="meta">${it.sub} · ${it.bpm} BPM · ${it.notes.length} Töne${S.best[it.id]?' · Rekord '+S.best[it.id]:''}${S.practiced[it.id]?' · geübt':''}</div></div>${starStr(S.stars[it.id]||0)}<div class="acts"><button data-play="demo" data-id="${it.id}">Anhören</button><button class="cool" data-play="practice" data-id="${it.id}">Üben</button><button class="hot" data-play="perform" data-id="${it.id}">Auftritt</button><span class="seg" aria-label="Tempo">${[60,80,100].map(p=>`<button data-tp="${p}" data-id="${it.id}" class="${tp===p?'act':''}">${p}%</button>`).join('')}</span></div>${lb}</div>`}
+$('#view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,it=ORDER.find(x=>x.id===d.id||x.id===d.ex||x.id===d.open);
+ if(d.open){S.open[d.open]=true;save();renderNav();render()}
+ else if(d.tp){S.tempo[d.id]=+d.tp;save();render()}
+ else if(d.play)startGame(it,d.play);
+ else if(d.ex)startHold({title:it.title,tabs:it.tabs,hold:it.hold,onDone:ok=>{if(ok){S.done[it.id]=true;save();renderNav();render()}}})});
+
+function harpSVG(){let h='';for(let i=0;i<10;i++)h+=`<rect x="${58+i*49}" y="96" width="34" height="34" rx="5" fill="#120b24"/><text x="${75+i*49}" y="82" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="22" fill="#4a3d6a">${i+1}</text>`;
+ return`<svg class="harpart" viewBox="0 0 600 230" role="img" aria-label="Diatonische Mundharmonika mit 10 Löchern"><defs><linearGradient id="cv1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6fb"/><stop offset=".45" stop-color="#b7bfcc"/><stop offset="1" stop-color="#6c7484"/></linearGradient><linearGradient id="cb1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#c24a12"/></linearGradient></defs>
+ <rect x="30" y="56" width="540" height="40" rx="10" fill="url(#cv1)"/><rect x="30" y="130" width="540" height="40" rx="10" fill="url(#cv1)"/><rect x="40" y="90" width="520" height="46" fill="url(#cb1)"/>${h}
+ <text x="300" y="156" text-anchor="middle" font-family="Bungee" font-size="18" fill="#3a3f4b" letter-spacing="4">HARP HERO · C</text>
+ <g stroke-width="5" stroke-linecap="round"><path d="M130 200v-22" stroke="#2fb8ff"/><path d="M228 200v-22" stroke="#ff8a1f"/><path d="M375 200v-22" stroke="#ff3fb4"/></g>
+ <g fill="#2fb8ff" opacity=".9"><circle cx="130" cy="210" r="6"/></g><circle cx="228" cy="210" r="6" fill="#ff8a1f"/><circle cx="375" cy="210" r="6" fill="#ff3fb4"/><path d="M60 30 L80 10 M520 30 L545 8 M300 22 L300 2" stroke="#ffd23f" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg>`}
+
+/* ---------- Mikro-Test-Loop ---------- */
+let micLoopOn=false;
+function loopMic(){if(micLoopOn)return;micLoopOn=true;const f=()=>{const el=$('#mtTab');if(!el||S.view!=='start'||G||Hd){micLoopOn=false;return}const m=detect(),x=m!=null?nearest(m):null;el.textContent=x?x.t:'–';el.style.color=x?(x.bend?'var(--bend)':x.draw?'var(--draw)':'var(--blow)'):'';$('#mtHz').textContent=m!=null?nname(m)+' · '+Math.round(mf(m))+' Hz':'';$('#mtLvl').style.width=Math.min(100,level*800)+'%';requestAnimationFrame(f)};f()}
+
+/* ---------- Halte-Übungen ---------- */
+let Hd=null;
+function startHold(o){actx();startMic().then(ok=>{if(!ok)return;Hd={...o,i:0,held:0,last:ac.currentTime,mute:0};$('#hTitle').textContent=o.title;$('#hold').classList.add('show');$('#hComb').innerHTML=Array.from({length:10},(_,i)=>`<span>${i+1}</span>`).join('');holdStep();requestAnimationFrame(holdLoop)})}
+function holdStep(){const x=Hd.tabs[Hd.i];$('#hSteps').innerHTML=Hd.tabs.map((t,i)=>`<span class="${i===Hd.i?'cur':i<Hd.i?'ok':''}">${t.t}</span>`).join('');const g=$('#hGem');g.className='gem '+gemCls(x);g.textContent=x.t;$('#hWhat').textContent=tabWord(x);Hd.held=0;[...$('#hComb').children].forEach((s,i)=>s.classList.toggle('on',i===x.hole-1))}
+function holdLoop(){if(!Hd)return;const now=ac.currentTime,dt=Math.min(.1,now-Hd.last);Hd.last=now;const x=Hd.tabs[Hd.i];let m=detect();if(now<Hd.mute)m=null;
+ const det=m!=null?nearest(m):null;[...$('#hComb').children].forEach((s,i)=>s.classList.toggle('me',!!det&&det.hole===i+1));
+ if(m!=null){const c=(m-(x.midi+keyOff()))*100;$('#hNd').style.left=(50+Math.max(-48,Math.min(48,c/150*48)))+'%';$('#hDet').textContent=matchTab(x,m)?'Treffer – halten!':Math.abs(c)<150?(c<0?'etwas zu tief':'etwas zu hoch'):'Du spielst '+(det?det.t:nname(m))}else $('#hDet').textContent='Spiel den Ton und halte ihn.';
+ if(matchTab(x,m??-99))Hd.held+=dt;else Hd.held=Math.max(0,Hd.held-dt*.6);
+ $('#hProg').style.width=Math.min(100,Hd.held/Hd.hold*100)+'%';
+ if(Hd.held>=Hd.hold){tone(84,ac.currentTime,.08,.08);Hd.mute=ac.currentTime+.25;Hd.i++;if(Hd.i>=Hd.tabs.length){endHold(true);return}holdStep()}
+ requestAnimationFrame(holdLoop)}
+function endHold(ok){const o=Hd;Hd=null;$('#hold').classList.remove('show');if(o&&o.onDone)o.onDone(ok);if(ok&&o.title!=='Einstiegs-Check')modal(`<h2>Geschafft!</h2><p>„${o.title}“ ist erledigt.</p><div class="row"><button class="hot" data-close>Weiter</button></div>`);if(S.view==='start')render()}
+$('#hExit').onclick=()=>endHold(false);
+$('#hSkip').onclick=()=>{if(!Hd)return;Hd.i++;if(Hd.i>=Hd.tabs.length){const o=Hd;Hd=null;$('#hold').classList.remove('show');modal('<h2>Fast!</h2><p>Du hast Töne übersprungen, deshalb zählt die Übung noch nicht als geschafft. Versuch es nochmal ohne Überspringen.</p><div class="row"><button class="hot" data-close>OK</button></div>');return}holdStep()};
+$('#hHear').onclick=()=>{if(!Hd)return;const x=Hd.tabs[Hd.i];tone(x.midi+keyOff(),actx().currentTime+.02,1);Hd.mute=ac.currentTime+1.3};
+
+/* ---------- Bend-Messer ---------- */
+let BM=null;
+function bendHTML(){return`<div class="chap"><span class="num">B</span><div><h2>Bend-Messer</h2><p>Wähle ein Loch und zieh den Ton langsam nach unten. Die Nadel zeigt, wie weit du benst. Ziel: genau auf den Markierungen landen und halten.</p></div></div>
+ <div class="card"><div class="row" style="margin-top:0"><span class="seg" id="bmSel">${[1,2,3,4,6].map(h=>`<button data-h="${h}">−${h}</button>`).join('')}</span><button class="cool" id="bmStart">Mikro starten</button><span class="big" id="bmTab" style="margin-left:auto">–</span></div>
+ <div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;margin-top:18px"><div id="bmScale" style="position:relative;height:320px;border-radius:14px;background:linear-gradient(180deg,#0d5c88,#86124f);border:1px solid var(--line)"></div><div class="txt" id="bmTxt"></div></div></div>`}
+function initBend(){BM={h:BM?BM.h:4};const sel=$('#bmSel');sel.onclick=e=>{const b=e.target.closest('button');if(b){BM.h=+b.dataset.h;drawBendScale()}};$('#bmStart').onclick=async()=>{if(await startMic()){$('#bmStart').textContent='Mikro läuft';bendLoop()}};drawBendScale();if(micOn)bendLoop()}
+function drawBendScale(){const h=BM.h,mx=MAXB[h];[...$('#bmSel').children].forEach(b=>b.classList.toggle('act',+b.dataset.h===h));let s='';for(let k=0;k<=mx;k++){const tp=(.5+k)/(mx+1)*100,t='-'+h+"'".repeat(k);s+=`<div style="position:absolute;left:0;right:0;top:${tp}%;border-top:2px dashed #fff6"></div><span style="position:absolute;right:8px;top:calc(${tp}% - 22px);font:700 18px 'Barlow Condensed'">${t}</span>`}
+ s+='<div id="bmNd" style="position:absolute;left:-6px;right:-6px;height:6px;margin-top:-3px;border-radius:3px;background:var(--gold);box-shadow:0 0 14px var(--gold);top:0;visibility:hidden"></div>';$('#bmScale').innerHTML=s;
+ const tips={1:'−1\' ist knifflig: das Loch reagiert träge. Großer Mundraum, sehr tiefes „u“.',2:'−2 kann bis zum Ganzton runter. −2\'\' klingt wie 1 geblasen bzw. F.',3:'−3 hat drei Stufen. −3\' ist die Blue Note im G-Blues, −3\'\' das A.',4:'−4\' ist der Klassiker. Mittlerer Mundraum, kurzes „iu“.',6:'−6\' ist ein hoher Bend. Kleinerer Mundraum, die Zunge bleibt weiter vorne.'};
+ $('#bmTxt').innerHTML=`<h3 style="font-size:26px">Loch ${h} ziehen</h3><p>Unbent: <b>${nname(D[h-1]+keyOff())}</b>, tiefster Bend: <b>${nname(D[h-1]-mx+keyOff())}</b>.</p><p>${tips[h]}</p><p class="mute">Oben = ungebendeter Ton. Je tiefer die Nadel, desto stärker der Bend.</p>`}
+function stopBend(){BM&&(BM.run=false)}
+function bendLoop(){if(BM.run)return;BM.run=true;const f=()=>{if(!BM||!BM.run||S.view!=='bend'||!$('#bmNd')){if(BM)BM.run=false;return}const m=detect(),h=BM.h,mx=MAXB[h],base=D[h-1]+keyOff(),nd=$('#bmNd');
+ if(m!=null&&m<base+.7&&m>base-mx-.7){const tp=(base+.5-m)/(mx+1)*100;nd.style.top=tp+'%';nd.style.visibility='visible';const x=nearest(m);$('#bmTab').textContent=x?x.t:'–';$('#bmTab').style.color=x&&x.bend?'var(--bend)':'var(--draw)'}else{nd.style.visibility='hidden';$('#bmTab').textContent=m!=null?(nearest(m)||{t:'?'}).t:'–';$('#bmTab').style.color='var(--mute)'}
+ requestAnimationFrame(f)};f()}
+
+/* ---------- Einstellungen ---------- */
+function setHTML(){const s=S.set,seg=(k,opts)=>`<span class="seg" data-k="${k}">${opts.map(([v,l])=>`<button data-val="${v}" class="${String(s[k])===String(v)?'act':''}">${l}</button>`).join('')}</span>`;
+ return`<div class="chap"><span class="num">S</span><div><h2>Einstellungen</h2><p>Bewertung, Klang und Fortschritt.</p></div></div><div class="grid">
+ <div class="card set"><label>Strenge der Tonhöhe<small>Wie nah am Zielton du liegen musst</small></label>${seg('tol',[[60,'locker'],[40,'mittel'],[25,'eng']])}
+ <label>Mikro-Empfindlichkeit<small>„hoch“ bei leisem Spiel</small></label>${seg('sens',[['low','niedrig'],['mid','mittel'],['high','hoch']])}
+ <label>Metronom im Auftritt</label>${seg('metro',[[true,'an'],[false,'aus']])}
+ <label>Begleitband<small>Bei Blues-Stücken</small></label>${seg('backing',[[true,'an'],[false,'aus']])}
+ <label>Verzögerung<small>Ausgleich fürs Mikro: <b id="latV">${s.lat} ms</b></small></label><input type="range" min="0" max="250" step="10" value="${s.lat}" id="lat" aria-label="Verzögerung">
+ <label>Tonart der Harp<small>Tabs bleiben gleich</small></label><select id="key">${Object.keys(KEYS).map(k=>`<option ${s.key===k?'selected':''}>${k}</option>`).join('')}</select></div>
+ <div class="card"><h3>Fortschritt übertragen</h3><p class="mute">Von iPhone zum Fire HD und zurück: Code kopieren, auf dem anderen Gerät einfügen. Sterne und Rekorde werden zusammengeführt, das Beste bleibt.</p><div class="row"><button class="cool" id="cpy">Code kopieren</button></div><textarea id="code" placeholder="Code hier einfügen" aria-label="Übertragungs-Code"></textarea><div class="row"><button class="hot" id="imp">Code übernehmen</button><span id="impMsg" class="mute"></span></div>
+ <hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><button id="rst" class="ghost">Fortschritt zurücksetzen</button></div></div>`}
+function initSet(){document.querySelectorAll('.seg[data-k]').forEach(sg=>sg.onclick=e=>{const b=e.target.closest('button');if(!b)return;let v=b.dataset.val;const k=sg.dataset.k;S.set[k]=k==='tol'?+v:(v==='true'?true:v==='false'?false:v);save();render()});
+ $('#lat').oninput=e=>{S.set.lat=+e.target.value;$('#latV').textContent=S.set.lat+' ms';save()};
+ $('#key').onchange=e=>{S.set.key=e.target.value;save()};
+ $('#cpy').onclick=()=>{const {view,...rest}=S;const c='HH1:'+btoa(unescape(encodeURIComponent(JSON.stringify(rest))));$('#code').value=c;$('#code').select();(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>$('#impMsg').textContent='Kopiert!',()=>$('#impMsg').textContent='Markiert – jetzt kopieren.')};
+ $('#imp').onclick=()=>{try{const t=$('#code').value.trim();if(!t.startsWith('HH1:'))throw 0;const v=JSON.parse(decodeURIComponent(escape(atob(t.slice(4)))));
+  for(const k of['stars','best'])for(const id in v[k]||{})S[k][id]=Math.max(S[k][id]||0,v[k][id]);
+  for(const k of['practiced','done','open'])Object.assign(S[k],v[k]||{});S.check=S.check||!!v.check;save();renderNav();$('#impMsg').textContent='Übernommen ✓'}catch(e){$('#impMsg').textContent='Code ungültig.'}};
+ $('#rst').onclick=()=>{const b=modal('<h2>Wirklich zurücksetzen?</h2><p>Alle Sterne, Rekorde und Freischaltungen auf diesem Gerät werden gelöscht.</p><div class="row"><button class="hot" id="rstY">Ja, löschen</button><button data-close>Abbrechen</button></div>');b.querySelector('#rstY').onclick=()=>{const set=S.set;S=JSON.parse(JSON.stringify(DEF));S.set=set;S.view='set';save();closeModal();renderNav();render()}}}
+
+/* ---------- Spiel ---------- */
+let G=null,wake=null;const cv=$('#cv'),cx=cv.getContext('2d');
+const MODE={demo:'Anhören',practice:'Üben',perform:'Auftritt'};
+async function startGame(it,mode){actx();if(mode!=='demo'&&!(await startMic()))return;
+ const tp=(S.tempo[it.id]||100)/100,spb=60/(it.bpm*tp);
+ G={it,mode,spb,len:it.len,notes:it.notes.map(n=>({...n})),score:0,combo:0,maxc:0,fx:[],pops:[],last:ac.currentTime,paused:false,used:new Set(it.notes.flatMap(n=>n.tabs.map(x=>x.hole)))};
+ const now=ac.currentTime;
+ if(mode==='practice'){G.pt=-3;G.sched=null}
+ else{G.start=now+.3+4*spb;G.sched={next:-4,end:Math.ceil(it.len/4)*4,o:{backing:it.backing&&S.set.backing,metro:S.set.metro}};G.ni=0}
+ $('#gTitle').textContent=it.title+' · '+MODE[mode];$('#gHear').style.display=mode==='practice'?'':'none';$('#gPause').textContent='Pause';
+ $('#game').classList.add('show');resize();try{wake=await navigator.wakeLock.request('screen')}catch(e){}
+ requestAnimationFrame(frame)}
+function resize(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',()=>{if(G)resize()});
+function schedule(){const s=G.sched;if(!s)return;while(s.next<s.end&&G.start+s.next*G.spb<ac.currentTime+.15){const t=G.start+s.next*G.spb;beatSounds(s.next,t,G.spb,s.o);s.next++}
+ if(G.mode==='demo')while(G.ni<G.notes.length&&G.start+G.notes[G.ni].start*G.spb<ac.currentTime+.15){const n=G.notes[G.ni];for(const x of n.tabs)tone(x.midi+keyOff(),G.start+n.start*G.spb,Math.max(.12,n.dur*G.spb*.92),n.tabs.length>1?.09:.16);G.ni++}}
+function hit(n,j){n.res=j;G.combo++;G.maxc=Math.max(G.maxc,G.combo);const mult=Math.min(4,1+Math.floor(G.combo/8));G.score+=(j==='perfect'?100:70)*mult;G.pops.push({txt:j==='perfect'?'PERFEKT':'GUT',c:j==='perfect'?'#ffd23f':'#43f59a',t:0});for(const x of n.tabs)for(let k=0;k<14;k++)G.fx.push({h:x.hole,vx:(Math.random()-.5)*260,vy:-Math.random()*320-80,life:.6,c:x.bend?'#ff3fb4':x.draw?'#ff8a1f':'#2fb8ff'})}
+function miss(n){n.res='miss';G.combo=0;G.pops.push({txt:'DANEBEN',c:'#ff4d5e',t:0})}
+function frame(){if(!G)return;const now=ac.currentTime,dt=Math.min(.1,now-G.last);G.last=now;if(G.paused){requestAnimationFrame(frame);return}
+ const m=G.mode==='demo'?null:detect();G.det=m;let t,cur=null;
+ if(G.mode==='practice'){cur=G.notes.find(n=>!n.res);G.pt+=dt/G.spb;G.wait=false;if(cur&&G.pt>=cur.start){G.pt=cur.start;G.wait=true}
+  if(cur&&now>(G.mute||0)&&G.pt>cur.start-.3&&matchNote(cur,m)){cur.acc=(cur.acc||0)+dt;if(cur.acc>=.12){hit(cur,'perfect');G.wait=false}}else if(cur)cur.acc=0;
+  t=G.pt;if(!cur&&t>G.len+.5)return finish()}
+ else{schedule();t=(now-G.start)/G.spb;const ts=now-S.set.lat/1000;
+  for(const n of G.notes){if(n.res)continue;const ns=G.start+n.start*G.spb;if(G.mode==='demo'){if(now>=ns)n.res='demo';else break;continue}
+   if(ts<ns-.18)break;if(!cur)cur=n;const late=Math.min(1.2,Math.max(.35,n.dur*G.spb*.6));if(ts>ns+late){miss(n);continue}
+   if(matchNote(n,m)){if(n.first==null)n.first=ts;n.acc=(n.acc||0)+dt;if(n.acc>=Math.min(.09,n.dur*G.spb*.5))hit(n,Math.abs(n.first-ns)<=.12?'perfect':'good')}else{n.acc=0;n.first=null}}
+  if(t>G.len+1.2)return finish()}
+ if(!cur)cur=G.notes.find(n=>!n.res);G.cur=cur;
+ const det=m!=null?nearest(m):null;G.detTab=det;
+ $('#gDet').textContent=G.mode==='demo'?'':det?'Du: '+det.t:'Du: –';$('#gDet').style.color=det&&cur&&matchNote(cur,m)?'var(--ok)':'';
+ $('#gScore').textContent=G.mode==='perform'?G.score:'';$('#gCombo').textContent=G.mode==='perform'&&G.combo>1?G.combo+'er Combo ×'+Math.min(4,1+Math.floor(G.combo/8)):'';
+ const ctr=$('#gCenter');
+ if(G.mode!=='practice'&&t<0){ctr.innerHTML=`<div class="cd">${Math.ceil(-t)}</div>`}
+ else if(G.mode==='practice'&&G.wait&&cur){ctr.innerHTML=`<div class="wait">Spiele <span class="gem ${gemCls(cur.tabs[0])}">${cur.tabs.map(x=>x.t).join(' ')}</span> · ${cur.tabs.length>1?'Akkord':tabWord(cur.tabs[0])}</div>`}
+ else ctr.innerHTML='';
+ draw(t,dt);requestAnimationFrame(frame)}
+function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)}
+function draw(t,dt){const r=cv.getBoundingClientRect(),W=r.width,H=r.height,lw=W/10,hy=H-58,pps=Math.max(160,H*.62),ppb=pps*G.spb;cx.clearRect(0,0,W,H);
+ const bg=cx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#05030c');bg.addColorStop(.6,'#160a33');bg.addColorStop(1,'#2a0d3d');cx.fillStyle=bg;cx.fillRect(0,0,W,H);
+ for(let i=0;i<10;i++){const u=G.used.has(i+1);cx.fillStyle=u?(i%2?'#ffffff0d':'#ffffff16'):'#00000055';cx.fillRect(i*lw,0,lw,H);cx.fillStyle=u?'#7a5cff55':'#ffffff10';cx.fillRect(i*lw,0,1,H)}
+ // Beat-Linien
+ cx.fillStyle='#ffffff14';for(let b=Math.floor(t);b<t+H/ppb+1;b++){const y=hy-(b-t)*ppb;if(y<0)break;if(b>=0)cx.fillRect(0,y,W,b%4===0?2:1)}
+ const gl=cx.createLinearGradient(0,hy-6,0,hy+6);gl.addColorStop(0,'#ff5f1f00');gl.addColorStop(.5,'#ffd23f');gl.addColorStop(1,'#ff5f1f00');cx.fillStyle=gl;cx.fillRect(0,hy-6,W,12);
+ // Empfänger
+ const rad=Math.min(lw*.36,22);for(let i=0;i<10;i++){const x=(i+.5)*lw,me=G.detTab&&G.detTab.hole===i+1,tg=G.cur&&G.cur.tabs.some(z=>z.hole===i+1);cx.beginPath();cx.arc(x,hy,rad,0,7);cx.lineWidth=3;cx.strokeStyle=me?(G.cur&&matchNote(G.cur,G.det)?'#43f59a':'#ffffff'):tg?'#ffd23f':'#ffffff40';if(me){cx.shadowColor=cx.strokeStyle;cx.shadowBlur=18}cx.stroke();cx.shadowBlur=0}
+ // Noten
+ const gh=Math.max(22,Math.min(30,H*.07));cx.textAlign='center';cx.textBaseline='middle';cx.font=`700 ${Math.round(gh*.62)}px "Barlow Condensed",sans-serif`;
+ for(const n of G.notes){const y0=hy-(n.start-t)*ppb,y1=hy-(n.start+n.dur-t)*ppb;if(y1>H+40)continue;if(y0<-gh)break;const gone=(n.res&&n.res!=='miss')&&t>n.start+n.dur;if(gone)continue;
+  const xs=n.tabs.map(x=>(x.hole-.5)*lw);if(xs.length>1){cx.fillStyle='#ffffff30';cx.fillRect(Math.min(...xs),y0-3,Math.max(...xs)-Math.min(...xs),6)}
+  n.tabs.forEach((x,k)=>{const c=n.res==='miss'?'#55506a':x.bend?'#ff3fb4':x.draw?'#ff8a1f':'#2fb8ff',cxp=xs[k];const ok=n.res&&n.res!=='miss';
+   const yb=ok?Math.min(y0,hy):y0,ya=Math.max(y1,-10);cx.fillStyle=c+(ok?'99':'55');if(yb>ya)cx.fillRect(cxp-lw*.11,ya,lw*.22,yb-ya);
+   const yy=ok?Math.max(y0,hy):y0;cx.shadowColor=c;cx.shadowBlur=ok?26:12;cx.fillStyle=c;rr(cxp-lw*.4,yy-gh/2,lw*.8,gh,7);cx.fill();cx.shadowBlur=0;cx.fillStyle='#ffffff55';rr(cxp-lw*.36,yy-gh/2+2,lw*.72,gh*.35,5);cx.fill();cx.fillStyle='#fff';cx.fillText(x.t,cxp,yy+1)})}
+ // Lochnummern
+ cx.font='700 15px "Barlow Condensed",sans-serif';for(let i=0;i<10;i++){const x=(i+.5)*lw;cx.fillStyle=G.used.has(i+1)?'#d9dde6':'#4a3d6a';rr(x-lw*.38,hy+26,lw*.76,24,5);cx.fill();cx.fillStyle='#1b1233';cx.fillText(i+1,x,hy+39)}
+ // Effekte
+ G.fx=G.fx.filter(p=>(p.life-=dt)>0);for(const p of G.fx){p.x=(p.x??(p.h-.5)*lw)+p.vx*dt;p.y=(p.y??hy)+p.vy*dt;p.vy+=700*dt;cx.globalAlpha=Math.max(0,p.life/.6);cx.fillStyle=p.c;cx.fillRect(p.x-2,p.y-2,4,4)}cx.globalAlpha=1;
+ G.pops=G.pops.filter(p=>(p.t+=dt)<.7).slice(-1);for(const p of G.pops){cx.globalAlpha=1-p.t/.7;cx.font=`${Math.round(28+p.t*20)}px Bungee,sans-serif`;cx.fillStyle=p.c;cx.shadowColor=p.c;cx.shadowBlur=20;cx.fillText(p.txt,W/2,hy*.45-p.t*40);cx.shadowBlur=0}cx.globalAlpha=1}
+function stopGame(){if(!G)return;G=null;$('#game').classList.remove('show');$('#gCenter').innerHTML='';if(wake){wake.release().catch(()=>{});wake=null}if(ac&&ac.state==='suspended')ac.resume()}
+function finish(){const g=G,it=g.it,mode=g.mode;stopGame();
+ if(mode==='demo'){return modal(`<h2>${it.title}</h2><p>So klingt es. Jetzt du!</p><div class="row"><button class="cool" id="rP">Üben</button><button class="hot" id="rA">Auftritt</button><button data-close>Zurück</button></div>`),bindRes(it)}
+ if(mode==='practice'){S.practiced[it.id]=true;save();render();modal(`<h2>Geübt!</h2><p>Alle ${g.notes.length} Töne von „${it.title}“ getroffen. Für Sterne geht’s jetzt in den Auftritt – mit Tempo und Timing.</p><div class="row"><button class="hot" id="rA">Auftritt</button><button class="cool" id="rP">Nochmal üben</button><button data-close>Zurück</button></div>`);return bindRes(it)}
+ const p=g.notes.filter(n=>n.res==='perfect').length,gd=g.notes.filter(n=>n.res==='good').length,ms=g.notes.length-p-gd,acc=(p+gd*.8)/g.notes.length,st=acc>=.9?3:acc>=.75?2:acc>=.5?1:0;
+ const nb=g.score>(S.best[it.id]||0),prev=S.stars[it.id]||0;S.stars[it.id]=Math.max(prev,st);if(nb)S.best[it.id]=g.score;save();renderNav();render();
+ const nx=ORDER[ORDER.indexOf(it)+1],unl=st>=2&&prev<2&&nx;
+ modal(`<h2>${st>=2?'Stark gespielt!':st===1?'Gut dabei!':'Weiter üben!'}</h2><div class="bigstars">${[1,2,3].map(i=>i<=st?'<b>★</b>':'★').join('')}</div><div class="res"><div><b style="color:var(--gold)">${p}</b>Perfekt</div><div><b style="color:var(--ok)">${gd}</b>Gut</div><div><b style="color:var(--bad)">${ms}</b>Daneben</div></div><p>${Math.round(acc*100)} % Treffer · Punkte <b>${g.score}</b>${nb?' · <b style="color:var(--gold)">neuer Rekord!</b>':''} · beste Combo ${g.maxc}</p>${unl?`<p class="done">Freigeschaltet: ${nx.title}</p>`:''}${st<2?'<p class="mute">Tipp: Tempo auf 80 % oder 60 % stellen, das zählt genauso.</p>':''}<div class="row"><button class="hot" id="rA">Nochmal</button><button class="cool" id="rP">Üben</button><button data-close>Zurück</button></div>`);bindRes(it)}
+function bindRes(it){const b=$('#mbox');const a=b.querySelector('#rA'),p=b.querySelector('#rP');if(a)a.onclick=()=>{closeModal();startGame(it,'perform')};if(p)p.onclick=()=>{closeModal();startGame(it,'practice')}}
+$('#gExit').onclick=()=>stopGame();
+$('#gPause').onclick=()=>{if(!G)return;G.paused=!G.paused;$('#gPause').textContent=G.paused?'Weiter':'Pause';if(G.mode!=='practice'){G.paused?ac.suspend():ac.resume()}if(!G.paused)G.last=ac.currentTime;$('#gCenter').innerHTML=G.paused?'<div class="wait">Pause</div>':''};
+$('#gHear').onclick=()=>{if(!G||!G.cur)return;for(const x of G.cur.tabs)tone(x.midi+keyOff(),ac.currentTime+.02,1,G.cur.tabs.length>1?.09:.16);G.mute=ac.currentTime+1.3};
+
+renderNav();render();
+window.__HH={CH,ORDER,parseSeq,yin,nearest,S};
+}
+</script>
+</body>
+</html>
