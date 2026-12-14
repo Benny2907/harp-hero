@@ -223,11 +223,11 @@ const isDone=it=>it.type==='tech'?!!S.done[it.id]:(S.stars[it.id]||0)>=2;
 function unlocked(it){const i=ORDER.indexOf(it);if(i===0||S.open[it.id]||isDone(ORDER[i-1]))return true;return S.check&&it===CH[1].items[0]}
 
 /* ---------- Audio ---------- */
-let ac,master,analyser,abuf,micOn=false,noise;
+let ac,master,analyser,abuf,micOn=false,noise,micStream=null;const RECS={};
 const mf=m=>440*2**((m-69)/12);
 function actx(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;ac=new C();master=ac.createGain();master.gain.value=.8;master.connect(ac.destination);noise=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(ac.state==='suspended')ac.resume();return ac}
 async function startMic(){actx();if(micOn)return true;if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){micErr('Dieser Browser erlaubt hier kein Mikrofon. Öffne Harp Hero über die https-Adresse in Safari oder Silk.');return false}
- try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});const src=ac.createMediaStreamSource(st);analyser=ac.createAnalyser();analyser.fftSize=2048;src.connect(analyser);abuf=new Float32Array(2048);micOn=true;$('#micChip').textContent='Mikro an';$('#micChip').classList.add('on');return true}
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});micStream=st;const src=ac.createMediaStreamSource(st);analyser=ac.createAnalyser();analyser.fftSize=2048;src.connect(analyser);abuf=new Float32Array(2048);micOn=true;$('#micChip').textContent='Mikro an';$('#micChip').classList.add('on');return true}
  catch(e){micErr(e&&e.name==='NotAllowedError'?'Der Mikrofon-Zugriff wurde abgelehnt. Erlaube ihn in den Browser-Einstellungen für diese Seite (iPhone: Einstellungen › Safari › Mikrofon) und lade neu.':'Das Mikrofon konnte nicht gestartet werden ('+(e&&e.name||'Fehler')+').');return false}}
 function micErr(t){modal(`<h2>Kein Mikrofon</h2><p>${t}</p><div class="row"><button class="hot" data-close>OK</button></div>`)}
 function env(g,t,a,v,dec){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec)}
@@ -257,7 +257,7 @@ const matchNote=(n,m)=>m!=null&&n.tabs.some(x=>matchTab(x,m));
 
 /* ---------- Modal ---------- */
 function modal(html){$('#mbox').innerHTML=html;$('#modal').classList.add('show');return $('#mbox')}
-const closeModal=()=>$('#modal').classList.remove('show');
+const closeModal=()=>{$('#mbox').querySelectorAll('audio').forEach(a=>a.pause());$('#modal').classList.remove('show')};
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.hasAttribute('data-close'))closeModal()});
 
 /* ---------- Navigation & Ansichten ---------- */
@@ -291,11 +291,12 @@ function itemHTML(it){const lock=!unlocked(it),i=ORDER.indexOf(it),prev=ORDER[i-
  const lb=lock?`<div class="lockbar">Gesperrt: ${prev.type==='song'?'2 Sterne bei':'Übung'} „${prev.title}“ schaltet frei.<button data-open="${it.id}">Trotzdem öffnen</button></div>`:'';
  if(it.type==='tech')return`<div class="card it ${lock?'locked':''}"><div><div class="tag">TECHNIK</div><h3>${it.title}</h3></div><div>${S.done[it.id]?'<span class="done">✓ geschafft</span>':''}</div><div class="acts" style="display:block"><details ${S.done[it.id]?'':'open'}><summary>Erklärung</summary><div class="txt">${it.text}</div></details><div class="row"><button class="hot" data-ex="${it.id}">Übung starten</button><span class="mute">Töne: ${it.steps.split(' ').map(t=>`<span class="gem ${gemCls(parseTab(t))}" style="min-width:0;height:24px;font-size:14px">${t}</span>`).join(' ')}</span></div></div>${lb}</div>`;
  const tp=S.tempo[it.id]||100;
- return`<div class="card it ${lock?'locked':''}"><div><div class="tag">LIED${it.backing?' · MIT BAND':''}</div><h3>${it.title}</h3><div class="meta">${it.sub} · ${it.bpm} BPM · ${it.notes.length} Töne${S.best[it.id]?' · Rekord '+S.best[it.id]:''}${S.practiced[it.id]?' · geübt':''}</div></div>${starStr(S.stars[it.id]||0)}<div class="acts"><button data-play="demo" data-id="${it.id}">Anhören</button><button class="cool" data-play="practice" data-id="${it.id}">Üben</button><button class="hot" data-play="perform" data-id="${it.id}">Auftritt</button><span class="seg" aria-label="Tempo">${[60,80,100].map(p=>`<button data-tp="${p}" data-id="${it.id}" class="${tp===p?'act':''}">${p}%</button>`).join('')}</span></div>${lb}</div>`}
+ return`<div class="card it ${lock?'locked':''}"><div><div class="tag">LIED${it.backing?' · MIT BAND':''}</div><h3>${it.title}</h3><div class="meta">${it.sub} · ${it.bpm} BPM · ${it.notes.length} Töne${S.best[it.id]?' · Rekord '+S.best[it.id]:''}${S.practiced[it.id]?' · geübt':''}</div></div>${starStr(S.stars[it.id]||0)}<div class="acts"><button data-play="demo" data-id="${it.id}">Anhören</button><button class="cool" data-play="practice" data-id="${it.id}">Üben</button><button class="hot" data-play="perform" data-id="${it.id}">Auftritt</button>${RECS[it.id]?`<button data-rec="${it.id}">Meine Aufnahme</button>`:''}<span class="seg" aria-label="Tempo">${[60,80,100].map(p=>`<button data-tp="${p}" data-id="${it.id}" class="${tp===p?'act':''}">${p}%</button>`).join('')}</span></div>${lb}</div>`}
 $('#view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,it=ORDER.find(x=>x.id===d.id||x.id===d.ex||x.id===d.open);
  if(d.open){S.open[d.open]=true;save();renderNav();render()}
  else if(d.tp){S.tempo[d.id]=+d.tp;save();render()}
  else if(d.play)startGame(it,d.play);
+ else if(d.rec)modal(`<h2>${ORDER.find(x=>x.id===d.rec).title}</h2>${recHTML(d.rec)}<p class="mute">Die Aufnahme bleibt, bis du die Seite schließt oder das Stück erneut spielst. Zum Behalten: „Aufnahme speichern“.</p><div class="row"><button data-close>Schließen</button></div>`);
  else if(d.ex)startHold({title:it.title,tabs:it.tabs,hold:it.hold,onDone:ok=>{if(ok){S.done[it.id]=true;save();renderNav();render()}}})});
 
 function harpSVG(){let h='';for(let i=0;i<10;i++)h+=`<rect x="${58+i*49}" y="96" width="34" height="34" rx="5" fill="#120b24"/><text x="${75+i*49}" y="82" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="22" fill="#4a3d6a">${i+1}</text>`;
@@ -360,6 +361,11 @@ function initSet(){document.querySelectorAll('.seg[data-k]').forEach(sg=>sg.oncl
   for(const k of['practiced','done','open'])Object.assign(S[k],v[k]||{});S.check=S.check||!!v.check;save();renderNav();$('#impMsg').textContent='Übernommen ✓'}catch(e){$('#impMsg').textContent='Code ungültig.'}};
  $('#rst').onclick=()=>{const b=modal('<h2>Wirklich zurücksetzen?</h2><p>Alle Sterne, Rekorde und Freischaltungen auf diesem Gerät werden gelöscht.</p><div class="row"><button class="hot" id="rstY">Ja, löschen</button><button data-close>Abbrechen</button></div>');b.querySelector('#rstY').onclick=()=>{const set=S.set;S=JSON.parse(JSON.stringify(DEF));S.set=set;S.view='set';save();closeModal();renderNav();render()}}}
 
+/* ---------- Aufnahme ---------- */
+function startRec(){if(!micStream||!window.MediaRecorder)return null;try{const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));const r=new MediaRecorder(micStream,mt?{mimeType:mt}:undefined),ch=[];r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};const done=new Promise(res=>{r.onstop=()=>res(ch.length?new Blob(ch,{type:r.mimeType||mt||'audio/mp4'}):null)});r.start(500);return{r,done}}catch(e){return null}}
+async function stopRec(rec,id,mode){if(!rec)return null;try{if(rec.r.state!=='inactive')rec.r.stop()}catch(e){}const b=await rec.done;if(!b||b.size<2000)return null;if(RECS[id])URL.revokeObjectURL(RECS[id].url);RECS[id]={url:URL.createObjectURL(b),mode,ext:(b.type.includes('webm')?'webm':'m4a'),at:new Date()};return RECS[id]}
+function recHTML(id){const r=RECS[id];if(!r)return'';const t=r.at.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});return`<div class="card" style="padding:12px;margin:12px 0"><b>Deine Aufnahme</b> <span class="mute">· ${MODE[r.mode]} · ${t} Uhr</span><audio controls playsinline src="${r.url}" style="width:100%;margin-top:8px"></audio><a href="${r.url}" download="harp-hero-${id}.${r.ext}" style="color:var(--blow)">Aufnahme speichern</a></div>`}
+
 /* ---------- Spiel ---------- */
 let G=null,wake=null;const cv=$('#cv'),cx=cv.getContext('2d');
 const MODE={demo:'Anhören',practice:'Üben',perform:'Auftritt'};
@@ -371,6 +377,7 @@ async function startGame(it,mode){actx();if(mode!=='demo'&&!(await startMic()))r
  else{G.start=now+.3+4*spb;G.sched={next:-4,end:Math.ceil(it.len/4)*4,o:{backing:it.backing&&S.set.backing,metro:S.set.metro}};G.ni=0}
  $('#gTitle').textContent=it.title+' · '+MODE[mode];$('#gHear').style.display=mode==='practice'?'':'none';$('#gPause').textContent='Pause';
  $('#game').classList.add('show');resize();try{wake=await navigator.wakeLock.request('screen')}catch(e){}
+ G.rec=mode!=='demo'?startRec():null;
  requestAnimationFrame(frame)}
 function resize(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(d,0,0,d,0,0)}
 addEventListener('resize',()=>{if(G)resize()});
@@ -418,14 +425,14 @@ function draw(t,dt){const r=cv.getBoundingClientRect(),W=r.width,H=r.height,lw=W
  // Effekte
  G.fx=G.fx.filter(p=>(p.life-=dt)>0);for(const p of G.fx){p.x=(p.x??(p.h-.5)*lw)+p.vx*dt;p.y=(p.y??hy)+p.vy*dt;p.vy+=700*dt;cx.globalAlpha=Math.max(0,p.life/.6);cx.fillStyle=p.c;cx.fillRect(p.x-2,p.y-2,4,4)}cx.globalAlpha=1;
  G.pops=G.pops.filter(p=>(p.t+=dt)<.7).slice(-1);for(const p of G.pops){cx.globalAlpha=1-p.t/.7;cx.font=`${Math.round(28+p.t*20)}px Bungee,sans-serif`;cx.fillStyle=p.c;cx.shadowColor=p.c;cx.shadowBlur=20;cx.fillText(p.txt,W/2,hy*.45-p.t*40);cx.shadowBlur=0}cx.globalAlpha=1}
-function stopGame(){if(!G)return;G=null;$('#game').classList.remove('show');$('#gCenter').innerHTML='';if(wake){wake.release().catch(()=>{});wake=null}if(ac&&ac.state==='suspended')ac.resume()}
+function stopGame(){if(!G)return;const g=G;g.recP=stopRec(g.rec,g.it.id,g.mode).then(r=>{if(!r)return;if(S.view==='k'+g.it.ch)render();const ph=document.querySelector('#recSlot');if(ph)ph.innerHTML=recHTML(g.it.id)});G=null;$('#game').classList.remove('show');$('#gCenter').innerHTML='';if(wake){wake.release().catch(()=>{});wake=null}if(ac&&ac.state==='suspended')ac.resume()}
 function finish(){const g=G,it=g.it,mode=g.mode;stopGame();
  if(mode==='demo'){return modal(`<h2>${it.title}</h2><p>So klingt es. Jetzt du!</p><div class="row"><button class="cool" id="rP">Üben</button><button class="hot" id="rA">Auftritt</button><button data-close>Zurück</button></div>`),bindRes(it)}
- if(mode==='practice'){S.practiced[it.id]=true;save();render();modal(`<h2>Geübt!</h2><p>Alle ${g.notes.length} Töne von „${it.title}“ getroffen. Für Sterne geht’s jetzt in den Auftritt – mit Tempo und Timing.</p><div class="row"><button class="hot" id="rA">Auftritt</button><button class="cool" id="rP">Nochmal üben</button><button data-close>Zurück</button></div>`);return bindRes(it)}
+ if(mode==='practice'){S.practiced[it.id]=true;save();render();modal(`<h2>Geübt!</h2><p>Alle ${g.notes.length} Töne von „${it.title}“ getroffen. Für Sterne geht’s jetzt in den Auftritt – mit Tempo und Timing.</p><div id="recSlot"><p class="mute">Aufnahme wird vorbereitet …</p></div><div class="row"><button class="hot" id="rA">Auftritt</button><button class="cool" id="rP">Nochmal üben</button><button data-close>Zurück</button></div>`);return bindRes(it)}
  const p=g.notes.filter(n=>n.res==='perfect').length,gd=g.notes.filter(n=>n.res==='good').length,ms=g.notes.length-p-gd,acc=(p+gd*.8)/g.notes.length,st=acc>=.9?3:acc>=.75?2:acc>=.5?1:0;
  const nb=g.score>(S.best[it.id]||0),prev=S.stars[it.id]||0;S.stars[it.id]=Math.max(prev,st);if(nb)S.best[it.id]=g.score;save();renderNav();render();
  const nx=ORDER[ORDER.indexOf(it)+1],unl=st>=2&&prev<2&&nx;
- modal(`<h2>${st>=2?'Stark gespielt!':st===1?'Gut dabei!':'Weiter üben!'}</h2><div class="bigstars">${[1,2,3].map(i=>i<=st?'<b>★</b>':'★').join('')}</div><div class="res"><div><b style="color:var(--gold)">${p}</b>Perfekt</div><div><b style="color:var(--ok)">${gd}</b>Gut</div><div><b style="color:var(--bad)">${ms}</b>Daneben</div></div><p>${Math.round(acc*100)} % Treffer · Punkte <b>${g.score}</b>${nb?' · <b style="color:var(--gold)">neuer Rekord!</b>':''} · beste Combo ${g.maxc}</p>${unl?`<p class="done">Freigeschaltet: ${nx.title}</p>`:''}${st<2?'<p class="mute">Tipp: Tempo auf 80 % oder 60 % stellen, das zählt genauso.</p>':''}<div class="row"><button class="hot" id="rA">Nochmal</button><button class="cool" id="rP">Üben</button><button data-close>Zurück</button></div>`);bindRes(it)}
+ modal(`<h2>${st>=2?'Stark gespielt!':st===1?'Gut dabei!':'Weiter üben!'}</h2><div class="bigstars">${[1,2,3].map(i=>i<=st?'<b>★</b>':'★').join('')}</div><div class="res"><div><b style="color:var(--gold)">${p}</b>Perfekt</div><div><b style="color:var(--ok)">${gd}</b>Gut</div><div><b style="color:var(--bad)">${ms}</b>Daneben</div></div><p>${Math.round(acc*100)} % Treffer · Punkte <b>${g.score}</b>${nb?' · <b style="color:var(--gold)">neuer Rekord!</b>':''} · beste Combo ${g.maxc}</p>${unl?`<p class="done">Freigeschaltet: ${nx.title}</p>`:''}${st<2?'<p class="mute">Tipp: Tempo auf 80 % oder 60 % stellen, das zählt genauso.</p>':''}<div id="recSlot"><p class="mute">Aufnahme wird vorbereitet …</p></div><div class="row"><button class="hot" id="rA">Nochmal</button><button class="cool" id="rP">Üben</button><button data-close>Zurück</button></div>`);bindRes(it)}
 function bindRes(it){const b=$('#mbox');const a=b.querySelector('#rA'),p=b.querySelector('#rP');if(a)a.onclick=()=>{closeModal();startGame(it,'perform')};if(p)p.onclick=()=>{closeModal();startGame(it,'practice')}}
 $('#gExit').onclick=()=>stopGame();
 $('#gPause').onclick=()=>{if(!G)return;G.paused=!G.paused;$('#gPause').textContent=G.paused?'Weiter':'Pause';if(G.mode!=='practice'){G.paused?ac.suspend():ac.resume()}if(!G.paused)G.last=ac.currentTime;$('#gCenter').innerHTML=G.paused?'<div class="wait">Pause</div>':''};
