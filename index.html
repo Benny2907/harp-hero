@@ -83,6 +83,7 @@ main{padding:20px 0 60px}
 details summary{cursor:pointer;color:var(--blow);font-weight:600}
 .txt p{margin:8px 0}.txt ul{margin:6px 0;padding-left:20px}
 .done{color:var(--ok);font-weight:700}
+.bnr{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:14px;border-color:var(--gold);background:linear-gradient(180deg,#3a2a0a,#1b1233)}
 .set{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
 .set label{font-weight:600}.set small{display:block;color:var(--mute);font-weight:400}
 </style>
@@ -214,10 +215,21 @@ const ORDER=[];CH.forEach(c=>c.items.forEach(it=>{it.ch=c.n;ORDER.push(it);if(it
 
 /* ---------- Speicher ---------- */
 const KEY='harpHero.v1';
-const DEF={stars:{},best:{},practiced:{},done:{},open:{},check:false,tempo:{},view:'start',set:{tol:40,lat:80,metro:true,backing:true,key:'C',sens:'mid'}};
+const DEF={stars:{},best:{},practiced:{},done:{},open:{},check:false,tempo:{},view:'start',pend:0,lastBak:0,snooze:0,a2hs:false,set:{tol:40,lat:80,metro:true,backing:true,key:'C',sens:'mid'}};
 let S=JSON.parse(JSON.stringify(DEF));
 try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)S={...S,...v,set:{...S.set,...(v.set||{})}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const DAY=864e5;
+function makeCode(){const {view,pend,lastBak,snooze,a2hs,...rest}=S;return'HH1:'+btoa(unescape(encodeURIComponent(JSON.stringify(rest))))}
+const gain=()=>{S.pend=(S.pend||0)+1;save()};
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function bannerHTML(){let h='';
+ if(S.pend>0&&Date.now()>(S.snooze||0)){const d=S.lastBak?Math.floor((Date.now()-S.lastBak)/DAY):null;h+=`<div class="card bnr"><div><b>Backup-Code sichern</b><span class="mute"> · ${S.pend} ${S.pend===1?'neuer Erfolg':'neue Erfolge'} ${d==null?'noch nie gesichert':d===0?'seit dem letzten Backup heute':'seit '+d+(d===1?' Tag':' Tagen')}</span><div class="mute" style="font-size:14px">Kopieren und in der Notizen-App einfügen – damit kannst du alles wiederherstellen.</div></div><div class="row" style="margin:0"><button class="hot" data-bak="1">Jetzt kopieren</button><button class="ghost" data-snz="1">Später</button></div></div>`}
+ if(isIOS&&!navigator.standalone&&!S.a2hs)h+=`<div class="card bnr"><div><b>Zum Home-Bildschirm hinzufügen</b><div class="mute" style="font-size:14px">Sonst kann Safari deinen Fortschritt nach 7 Tagen ohne Besuch löschen. Tippe auf <b>Teilen</b> › <b>Zum Home-Bildschirm</b> und öffne Harp Hero künftig über das Symbol.</div></div><div class="row" style="margin:0"><button class="ghost" data-a2hs="1">Erledigt</button></div></div>`;
+ return h}
+function backup(){const c=makeCode(),done=()=>{S.lastBak=Date.now();S.pend=0;S.snooze=0;save();render()};
+ const show=ok=>{const b=modal(`<h2>${ok?'Backup kopiert':'Backup-Code'}</h2><p>${ok?'Der Code ist in der Zwischenablage. Öffne die Notizen-App und füge ihn ein.':'Markiere den Code und kopiere ihn, dann in der Notizen-App einfügen.'}</p><textarea readonly>${c}</textarea><p class="mute" style="font-size:14px">Wiederherstellen: Einstellungen › Code einfügen › Code übernehmen.</p><div class="row"><button class="hot" data-close>Fertig</button></div>`);const ta=b.querySelector('textarea');ta.onclick=()=>ta.select();done()};
+ (navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>show(true),()=>show(false))}
 const keyOff=()=>KEYS[S.set.key]||0;
 const isDone=it=>it.type==='tech'?!!S.done[it.id]:(S.stars[it.id]||0)>=2;
 function unlocked(it){const i=ORDER.indexOf(it);if(i===0||S.open[it.id]||isDone(ORDER[i-1]))return true;return S.check&&it===CH[1].items[0]}
@@ -271,7 +283,7 @@ function nextItem(){return ORDER.find(it=>unlocked(it)&&!isDone(it))}
 
 function render(){const v=S.view,el=$('#view');
  if(v==='start'){const nx=nextItem(),totS=Object.values(S.stars).reduce((a,b)=>a+b,0);
-  el.innerHTML=`<section class="hero"><div><h1>Blues Harp.<br>Neu gelernt.</h1><p>Von den ersten sauberen Einzeltönen bis zu Bendings im 12-Takt-Blues. Harp Hero hört über das Mikrofon zu und bewertet jeden Ton – im Übungsmodus geduldig, im Auftritt im Takt.</p><div class="row"><button class="hot" id="goNext">${nx?'Weiter: '+nx.title:'Alles geschafft – frei spielen'}</button><span class="mute">${totS} von ${ORDER.filter(i=>i.type==='song').length*3} Sternen</span></div></div>${harpSVG()}</section>
+  el.innerHTML=bannerHTML()+`<section class="hero"><div><h1>Blues Harp.<br>Neu gelernt.</h1><p>Von den ersten sauberen Einzeltönen bis zu Bendings im 12-Takt-Blues. Harp Hero hört über das Mikrofon zu und bewertet jeden Ton – im Übungsmodus geduldig, im Auftritt im Takt.</p><div class="row"><button class="hot" id="goNext">${nx?'Weiter: '+nx.title:'Alles geschafft – frei spielen'}</button><span class="mute">${totS} von ${ORDER.filter(i=>i.type==='song').length*3} Sternen</span></div></div>${harpSVG()}</section>
   <div class="grid">
    <div class="card"><h3>1 · Mikro-Test</h3><p class="mute">Spiel einen Ton. Hier siehst du, welches Loch erkannt wird.</p><div class="row"><span class="big" id="mtTab">–</span><span class="mute" id="mtHz"></span></div><div class="meter" style="margin-top:12px"><i id="mtLvl"></i></div><div class="row"><button class="cool" id="mtStart">${micOn?'Mikro läuft':'Mikro starten'}</button></div></div>
    <div class="card"><h3>2 · Einstiegs-Check</h3><p>Halte nacheinander 7 Töne in der Mitte der Harp. Schaffst du alle, ist <b>Kapitel 2</b> sofort freigeschaltet.</p><div class="row"><button class="hot" id="ckStart">Check starten</button>${S.check?'<span class="done">✓ bestanden</span>':''}</div></div>
@@ -280,10 +292,10 @@ function render(){const v=S.view,el=$('#view');
   </div>`;
   $('#goNext').onclick=()=>{if(nx)go('k'+nx.ch)};
   $('#mtStart').onclick=async()=>{if(await startMic()){$('#mtStart').textContent='Mikro läuft';loopMic()}};
-  $('#ckStart').onclick=()=>startHold({title:'Einstiegs-Check',tabs:'4 -4 5 -5 6 -6 7'.split(' ').map(parseTab),hold:1,onDone:ok=>{if(ok){S.check=true;save();renderNav();render();modal('<h2>Bestanden!</h2><p>Kapitel 2 „Erste Melodien“ ist freigeschaltet. Kapitel 1 kannst du trotzdem jederzeit spielen.</p><div class="row"><button class="hot" data-close>Super</button></div>')}}});
+  $('#ckStart').onclick=()=>startHold({title:'Einstiegs-Check',tabs:'4 -4 5 -5 6 -6 7'.split(' ').map(parseTab),hold:1,onDone:ok=>{if(ok){if(!S.check)gain();S.check=true;save();renderNav();render();modal('<h2>Bestanden!</h2><p>Kapitel 2 „Erste Melodien“ ist freigeschaltet. Kapitel 1 kannst du trotzdem jederzeit spielen.</p><div class="row"><button class="hot" data-close>Super</button></div>')}}});
   if(micOn)loopMic();return}
  if(v[0]==='k'){const c=CH[+v.slice(1)-1];const sStars=c.items.filter(i=>i.type==='song').reduce((a,i)=>a+(S.stars[i.id]||0),0),max=c.items.filter(i=>i.type==='song').length*3;
-  el.innerHTML=`<div class="chap"><span class="num">${c.n}</span><div><h2>${c.title}</h2><p>${c.intro}</p><p class="mute">${sStars} / ${max} Sterne</p></div></div><div class="items">${c.items.map(itemHTML).join('')}</div>`;return}
+  el.innerHTML=bannerHTML()+`<div class="chap"><span class="num">${c.n}</span><div><h2>${c.title}</h2><p>${c.intro}</p><p class="mute">${sStars} / ${max} Sterne</p></div></div><div class="items">${c.items.map(itemHTML).join('')}</div>`;return}
  if(v==='bend'){el.innerHTML=bendHTML();initBend();return}
  if(v==='set'){el.innerHTML=setHTML();initSet()}}
 
@@ -293,11 +305,12 @@ function itemHTML(it){const lock=!unlocked(it),i=ORDER.indexOf(it),prev=ORDER[i-
  const tp=S.tempo[it.id]||100;
  return`<div class="card it ${lock?'locked':''}"><div><div class="tag">LIED${it.backing?' · MIT BAND':''}</div><h3>${it.title}</h3><div class="meta">${it.sub} · ${it.bpm} BPM · ${it.notes.length} Töne${S.best[it.id]?' · Rekord '+S.best[it.id]:''}${S.practiced[it.id]?' · geübt':''}</div></div>${starStr(S.stars[it.id]||0)}<div class="acts"><button data-play="demo" data-id="${it.id}">Anhören</button><button class="cool" data-play="practice" data-id="${it.id}">Üben</button><button class="hot" data-play="perform" data-id="${it.id}">Auftritt</button>${RECS[it.id]?`<button data-rec="${it.id}">Meine Aufnahme</button>`:''}<span class="seg" aria-label="Tempo">${[60,80,100].map(p=>`<button data-tp="${p}" data-id="${it.id}" class="${tp===p?'act':''}">${p}%</button>`).join('')}</span></div>${lb}</div>`}
 $('#view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,it=ORDER.find(x=>x.id===d.id||x.id===d.ex||x.id===d.open);
+ if(d.bak){backup();return}if(d.snz){S.snooze=Date.now()+2*DAY;save();render();return}if(d.a2hs){S.a2hs=true;save();render();return}
  if(d.open){S.open[d.open]=true;save();renderNav();render()}
  else if(d.tp){S.tempo[d.id]=+d.tp;save();render()}
  else if(d.play)startGame(it,d.play);
  else if(d.rec)modal(`<h2>${ORDER.find(x=>x.id===d.rec).title}</h2>${recHTML(d.rec)}<p class="mute">Die Aufnahme bleibt, bis du die Seite schließt oder das Stück erneut spielst. Zum Behalten: „Aufnahme speichern“.</p><div class="row"><button data-close>Schließen</button></div>`);
- else if(d.ex)startHold({title:it.title,tabs:it.tabs,hold:it.hold,onDone:ok=>{if(ok){S.done[it.id]=true;save();renderNav();render()}}})});
+ else if(d.ex)startHold({title:it.title,tabs:it.tabs,hold:it.hold,onDone:ok=>{if(ok){if(!S.done[it.id])gain();S.done[it.id]=true;save();renderNav();render()}}})});
 
 function harpSVG(){let h='';for(let i=0;i<10;i++)h+=`<rect x="${58+i*49}" y="96" width="34" height="34" rx="5" fill="#120b24"/><text x="${75+i*49}" y="82" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="22" fill="#4a3d6a">${i+1}</text>`;
  return`<svg class="harpart" viewBox="0 0 600 230" role="img" aria-label="Diatonische Mundharmonika mit 10 Löchern"><defs><linearGradient id="cv1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6fb"/><stop offset=".45" stop-color="#b7bfcc"/><stop offset="1" stop-color="#6c7484"/></linearGradient><linearGradient id="cb1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#c24a12"/></linearGradient></defs>
@@ -355,7 +368,7 @@ function setHTML(){const s=S.set,seg=(k,opts)=>`<span class="seg" data-k="${k}">
 function initSet(){document.querySelectorAll('.seg[data-k]').forEach(sg=>sg.onclick=e=>{const b=e.target.closest('button');if(!b)return;let v=b.dataset.val;const k=sg.dataset.k;S.set[k]=k==='tol'?+v:(v==='true'?true:v==='false'?false:v);save();render()});
  $('#lat').oninput=e=>{S.set.lat=+e.target.value;$('#latV').textContent=S.set.lat+' ms';save()};
  $('#key').onchange=e=>{S.set.key=e.target.value;save()};
- $('#cpy').onclick=()=>{const {view,...rest}=S;const c='HH1:'+btoa(unescape(encodeURIComponent(JSON.stringify(rest))));$('#code').value=c;$('#code').select();(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>$('#impMsg').textContent='Kopiert!',()=>$('#impMsg').textContent='Markiert – jetzt kopieren.')};
+ $('#cpy').onclick=()=>{const c=makeCode();S.lastBak=Date.now();S.pend=0;save();$('#code').value=c;$('#code').select();(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>$('#impMsg').textContent='Kopiert!',()=>$('#impMsg').textContent='Markiert – jetzt kopieren.')};
  $('#imp').onclick=()=>{try{const t=$('#code').value.trim();if(!t.startsWith('HH1:'))throw 0;const v=JSON.parse(decodeURIComponent(escape(atob(t.slice(4)))));
   for(const k of['stars','best'])for(const id in v[k]||{})S[k][id]=Math.max(S[k][id]||0,v[k][id]);
   for(const k of['practiced','done','open'])Object.assign(S[k],v[k]||{});S.check=S.check||!!v.check;save();renderNav();$('#impMsg').textContent='Übernommen ✓'}catch(e){$('#impMsg').textContent='Code ungültig.'}};
@@ -430,10 +443,10 @@ function finish(){const g=G,it=g.it,mode=g.mode;stopGame();
  if(mode==='demo'){return modal(`<h2>${it.title}</h2><p>So klingt es. Jetzt du!</p><div class="row"><button class="cool" id="rP">Üben</button><button class="hot" id="rA">Auftritt</button><button data-close>Zurück</button></div>`),bindRes(it)}
  if(mode==='practice'){S.practiced[it.id]=true;save();render();modal(`<h2>Geübt!</h2><p>Alle ${g.notes.length} Töne von „${it.title}“ getroffen. Für Sterne geht’s jetzt in den Auftritt – mit Tempo und Timing.</p><div id="recSlot"><p class="mute">Aufnahme wird vorbereitet …</p></div><div class="row"><button class="hot" id="rA">Auftritt</button><button class="cool" id="rP">Nochmal üben</button><button data-close>Zurück</button></div>`);return bindRes(it)}
  const p=g.notes.filter(n=>n.res==='perfect').length,gd=g.notes.filter(n=>n.res==='good').length,ms=g.notes.length-p-gd,acc=(p+gd*.8)/g.notes.length,st=acc>=.9?3:acc>=.75?2:acc>=.5?1:0;
- const nb=g.score>(S.best[it.id]||0),prev=S.stars[it.id]||0;S.stars[it.id]=Math.max(prev,st);if(nb)S.best[it.id]=g.score;save();renderNav();render();
+ const nb=g.score>(S.best[it.id]||0),prev=S.stars[it.id]||0;S.stars[it.id]=Math.max(prev,st);if(st>prev)gain();if(nb)S.best[it.id]=g.score;save();renderNav();render();
  const nx=ORDER[ORDER.indexOf(it)+1],unl=st>=2&&prev<2&&nx;
- modal(`<h2>${st>=2?'Stark gespielt!':st===1?'Gut dabei!':'Weiter üben!'}</h2><div class="bigstars">${[1,2,3].map(i=>i<=st?'<b>★</b>':'★').join('')}</div><div class="res"><div><b style="color:var(--gold)">${p}</b>Perfekt</div><div><b style="color:var(--ok)">${gd}</b>Gut</div><div><b style="color:var(--bad)">${ms}</b>Daneben</div></div><p>${Math.round(acc*100)} % Treffer · Punkte <b>${g.score}</b>${nb?' · <b style="color:var(--gold)">neuer Rekord!</b>':''} · beste Combo ${g.maxc}</p>${unl?`<p class="done">Freigeschaltet: ${nx.title}</p>`:''}${st<2?'<p class="mute">Tipp: Tempo auf 80 % oder 60 % stellen, das zählt genauso.</p>':''}<div id="recSlot"><p class="mute">Aufnahme wird vorbereitet …</p></div><div class="row"><button class="hot" id="rA">Nochmal</button><button class="cool" id="rP">Üben</button><button data-close>Zurück</button></div>`);bindRes(it)}
-function bindRes(it){const b=$('#mbox');const a=b.querySelector('#rA'),p=b.querySelector('#rP');if(a)a.onclick=()=>{closeModal();startGame(it,'perform')};if(p)p.onclick=()=>{closeModal();startGame(it,'practice')}}
+ modal(`${st>prev?'<p class="done" style="margin:0">Neuer Stern! Denk an dein Backup.</p>':''}<h2>${st>=2?'Stark gespielt!':st===1?'Gut dabei!':'Weiter üben!'}</h2><div class="bigstars">${[1,2,3].map(i=>i<=st?'<b>★</b>':'★').join('')}</div><div class="res"><div><b style="color:var(--gold)">${p}</b>Perfekt</div><div><b style="color:var(--ok)">${gd}</b>Gut</div><div><b style="color:var(--bad)">${ms}</b>Daneben</div></div><p>${Math.round(acc*100)} % Treffer · Punkte <b>${g.score}</b>${nb?' · <b style="color:var(--gold)">neuer Rekord!</b>':''} · beste Combo ${g.maxc}</p>${unl?`<p class="done">Freigeschaltet: ${nx.title}</p>`:''}${st<2?'<p class="mute">Tipp: Tempo auf 80 % oder 60 % stellen, das zählt genauso.</p>':''}<div id="recSlot"><p class="mute">Aufnahme wird vorbereitet …</p></div><div class="row">${st>prev?'<button class="hot" id="rB">Backup sichern</button>':''}<button class="hot" id="rA">Nochmal</button><button class="cool" id="rP">Üben</button><button data-close>Zurück</button></div>`);bindRes(it)}
+function bindRes(it){const b=$('#mbox');const a=b.querySelector('#rA'),p=b.querySelector('#rP');if(a)a.onclick=()=>{closeModal();startGame(it,'perform')};if(p)p.onclick=()=>{closeModal();startGame(it,'practice')};const k=b.querySelector('#rB');if(k)k.onclick=()=>backup()}
 $('#gExit').onclick=()=>stopGame();
 $('#gPause').onclick=()=>{if(!G)return;G.paused=!G.paused;$('#gPause').textContent=G.paused?'Weiter':'Pause';if(G.mode!=='practice'){G.paused?ac.suspend():ac.resume()}if(!G.paused)G.last=ac.currentTime;$('#gCenter').innerHTML=G.paused?'<div class="wait">Pause</div>':''};
 $('#gHear').onclick=()=>{if(!G||!G.cur)return;for(const x of G.cur.tabs)tone(x.midi+keyOff(),ac.currentTime+.02,1,G.cur.tabs.length>1?.09:.16);G.mute=ac.currentTime+1.3};
