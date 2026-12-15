@@ -43,7 +43,7 @@ nav button.act{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 nav button .lk{opacity:.6;font-weight:500}
 </style>
 <header><div class="wrap">
-  <div class="top"><span class="logo">HARP HERO</span><span class="chip" id="micChip">Mikro aus</span></div>
+  <div class="top"><span class="logo">HARP HERO</span><span class="chip" id="syChip" style="display:none;margin-left:auto">Sync</span><span class="chip" id="micChip" style="margin-left:8px">Mikro aus</span></div>
   <nav id="nav"></nav>
 </div></header>
 
@@ -218,13 +218,33 @@ const KEY='harpHero.v1';
 const DEF={stars:{},best:{},practiced:{},done:{},open:{},check:false,tempo:{},view:'start',pend:0,lastBak:0,snooze:0,a2hs:false,set:{tol:40,lat:80,metro:true,backing:true,key:'C',sens:'mid'}};
 let S=JSON.parse(JSON.stringify(DEF));
 try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)S={...S,...v,set:{...S.set,...(v.set||{})}}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof syncSoon==='function')syncSoon()};
+/* ---------- Cloud-Sync (Supabase) ---------- */
+const SB_URL='https://xnpwcyaanmbmsnpvelgo.supabase.co',SB_KEY='sb_publishable_h_12_1cYlvBMv2mf3rMlFQ_Ni5y8O63',SKEY='harpHero.sync';
+let SY={key:'',last:0};try{SY={...SY,...JSON.parse(localStorage.getItem(SKEY)||'{}')}}catch(e){}
+let syState=SY.key?'wartet':'aus',syTimer=null,syBusy=false,syLastSent='';
+const saveSY=()=>{try{localStorage.setItem(SKEY,JSON.stringify(SY))}catch(e){}};
+const prog=()=>({stars:S.stars,best:S.best,practiced:S.practiced,done:S.done,open:S.open,check:S.check});
+function mergeProg(v){if(!v)return;for(const k of['stars','best'])for(const id in v[k]||{})S[k][id]=Math.max(S[k][id]||0,+v[k][id]||0);for(const k of['practiced','done','open'])Object.assign(S[k],v[k]||{});S.check=S.check||!!v.check}
+async function rpc(fn,body){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error('HTTP '+r.status);const t=await r.text();return t?JSON.parse(t):null}
+function genKey(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=new Uint8Array(24);crypto.getRandomValues(b);let k='';b.forEach((x,i)=>{k+=A[x%32];if(i%4===3&&i<23)k+='-'});return k}
+const normKey=k=>k.trim().toUpperCase().replace(/[^A-Z0-9-]/g,'');
+function setSy(st){syState=st;const el=document.getElementById('syStat');if(el)el.textContent=syText();const ch=document.getElementById('syChip');if(ch){ch.textContent=st==='ok'?'Sync ✓':st==='läuft'?'Sync …':'Sync !';ch.style.display=SY.key?'':'none';ch.classList.toggle('on',st==='ok')}}
+function syText(){if(!SY.key)return'Nicht verbunden';const t=SY.last?new Date(SY.last).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'noch nie';return syState==='ok'?'Synchronisiert · '+t:syState==='läuft'?'Synchronisiere …':syState==='fehler'?'Cloud nicht erreichbar – dein Stand ist lokal sicher und wird später nachgeholt. Letzter Sync: '+t:'Letzter Sync: '+t}
+async function syncNow(){if(!SY.key||syBusy||SB_URL.includes('__'))return;syBusy=true;setSy('läuft');
+ try{const r=await rpc('hh_load',{k:SY.key});const before=JSON.stringify(prog());if(r&&r.data)mergeProg(r.data);const now=JSON.stringify(prog());
+  if(now!==before){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!G&&!Hd){renderNav();render()}}
+  if(!r||JSON.stringify(r.data)!==now){await rpc('hh_save',{k:SY.key,d:prog()})}
+  syLastSent=now;SY.last=Date.now();saveSY();S.pend=0;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}setSy('ok')}
+ catch(e){setSy('fehler')}finally{syBusy=false}}
+function syncSoon(){if(!SY.key)return;if(JSON.stringify(prog())===syLastSent)return;clearTimeout(syTimer);syTimer=setTimeout(syncNow,1500)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow()});
 const DAY=864e5;
 function makeCode(){const {view,pend,lastBak,snooze,a2hs,...rest}=S;return'HH1:'+btoa(unescape(encodeURIComponent(JSON.stringify(rest))))}
 const gain=()=>{S.pend=(S.pend||0)+1;save()};
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function bannerHTML(){let h='';
- if(S.pend>0&&Date.now()>(S.snooze||0)){const d=S.lastBak?Math.floor((Date.now()-S.lastBak)/DAY):null;h+=`<div class="card bnr"><div><b>Backup-Code sichern</b><span class="mute"> · ${S.pend} ${S.pend===1?'neuer Erfolg':'neue Erfolge'} ${d==null?'noch nie gesichert':d===0?'seit dem letzten Backup heute':'seit '+d+(d===1?' Tag':' Tagen')}</span><div class="mute" style="font-size:14px">Kopieren und in der Notizen-App einfügen – damit kannst du alles wiederherstellen.</div></div><div class="row" style="margin:0"><button class="hot" data-bak="1">Jetzt kopieren</button><button class="ghost" data-snz="1">Später</button></div></div>`}
+ if(S.pend>0&&Date.now()>(S.snooze||0)&&!(SY.key&&syState!=='fehler')){const d=S.lastBak?Math.floor((Date.now()-S.lastBak)/DAY):null;h+=`<div class="card bnr"><div><b>Backup-Code sichern</b><span class="mute"> · ${S.pend} ${S.pend===1?'neuer Erfolg':'neue Erfolge'} ${d==null?'noch nie gesichert':d===0?'seit dem letzten Backup heute':'seit '+d+(d===1?' Tag':' Tagen')}</span><div class="mute" style="font-size:14px">Kopieren und in der Notizen-App einfügen – damit kannst du alles wiederherstellen.</div></div><div class="row" style="margin:0"><button class="hot" data-bak="1">Jetzt kopieren</button><button class="ghost" data-snz="1">Später</button></div></div>`}
  if(isIOS&&!navigator.standalone&&!S.a2hs)h+=`<div class="card bnr"><div><b>Zum Home-Bildschirm hinzufügen</b><div class="mute" style="font-size:14px">Sonst kann Safari deinen Fortschritt nach 7 Tagen ohne Besuch löschen. Tippe auf <b>Teilen</b> › <b>Zum Home-Bildschirm</b> und öffne Harp Hero künftig über das Symbol.</div></div><div class="row" style="margin:0"><button class="ghost" data-a2hs="1">Erledigt</button></div></div>`;
  return h}
 function backup(){const c=makeCode(),done=()=>{S.lastBak=Date.now();S.pend=0;S.snooze=0;save();render()};
@@ -363,9 +383,16 @@ function setHTML(){const s=S.set,seg=(k,opts)=>`<span class="seg" data-k="${k}">
  <label>Begleitband<small>Bei Blues-Stücken</small></label>${seg('backing',[[true,'an'],[false,'aus']])}
  <label>Verzögerung<small>Ausgleich fürs Mikro: <b id="latV">${s.lat} ms</b></small></label><input type="range" min="0" max="250" step="10" value="${s.lat}" id="lat" aria-label="Verzögerung">
  <label>Tonart der Harp<small>Tabs bleiben gleich</small></label><select id="key">${Object.keys(KEYS).map(k=>`<option ${s.key===k?'selected':''}>${k}</option>`).join('')}</select></div>
+ <div class="card"><h3>Cloud-Sync</h3><p class="mute">Sterne, Rekorde und Freischaltungen synchronisieren sich automatisch zwischen deinen Geräten.</p><p id="syStat" style="font-weight:600"></p>${SY.key?`<div class="row"><button class="cool" id="syNow">Jetzt synchronisieren</button><button id="syShow">Schlüssel anzeigen</button><button class="ghost" id="syOff">Trennen</button></div>`:`<p><b>Erstes Gerät:</b> neuen Schlüssel erzeugen.<br><b>Weiteres Gerät:</b> den Schlüssel vom ersten Gerät eingeben.</p><div class="row"><button class="hot" id="syNew">Neuen Schlüssel erzeugen</button></div><div class="row"><input id="syIn" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" style="flex:1 1 240px" aria-label="Sync-Schlüssel"><button class="cool" id="syJoin">Verbinden</button></div><p id="syMsg" class="mute"></p>`}</div>
  <div class="card"><h3>Fortschritt übertragen</h3><p class="mute">Von iPhone zum Fire HD und zurück: Code kopieren, auf dem anderen Gerät einfügen. Sterne und Rekorde werden zusammengeführt, das Beste bleibt.</p><div class="row"><button class="cool" id="cpy">Code kopieren</button></div><textarea id="code" placeholder="Code hier einfügen" aria-label="Übertragungs-Code"></textarea><div class="row"><button class="hot" id="imp">Code übernehmen</button><span id="impMsg" class="mute"></span></div>
  <hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><button id="rst" class="ghost">Fortschritt zurücksetzen</button></div></div>`}
-function initSet(){document.querySelectorAll('.seg[data-k]').forEach(sg=>sg.onclick=e=>{const b=e.target.closest('button');if(!b)return;let v=b.dataset.val;const k=sg.dataset.k;S.set[k]=k==='tol'?+v:(v==='true'?true:v==='false'?false:v);save();render()});
+function initSet(){setSy(syState);
+ const on=k=>{SY={key:k,last:0};saveSY();syLastSent='';render();syncNow()};
+ if($('#syNew'))$('#syNew').onclick=()=>{on(genKey());showKey(true)};
+ if($('#syJoin'))$('#syJoin').onclick=()=>{const k=normKey($('#syIn').value);if(k.replace(/-/g,'').length<20){$('#syMsg').textContent='Der Schlüssel ist zu kurz.';return}on(k)};
+ if($('#syNow'))$('#syNow').onclick=()=>syncNow();
+ if($('#syShow'))$('#syShow').onclick=()=>showKey(false);
+ if($('#syOff'))$('#syOff').onclick=()=>{const b=modal('<h2>Sync trennen?</h2><p>Dieses Gerät synchronisiert dann nicht mehr. Dein Fortschritt bleibt hier und in der Cloud erhalten. Mit demselben Schlüssel kannst du dich jederzeit wieder verbinden.</p><div class="row"><button class="hot" id="syOffY">Trennen</button><button data-close>Abbrechen</button></div>');b.querySelector('#syOffY').onclick=()=>{SY={key:'',last:0};saveSY();setSy('aus');closeModal();render()}};document.querySelectorAll('.seg[data-k]').forEach(sg=>sg.onclick=e=>{const b=e.target.closest('button');if(!b)return;let v=b.dataset.val;const k=sg.dataset.k;S.set[k]=k==='tol'?+v:(v==='true'?true:v==='false'?false:v);save();render()});
  $('#lat').oninput=e=>{S.set.lat=+e.target.value;$('#latV').textContent=S.set.lat+' ms';save()};
  $('#key').onchange=e=>{S.set.key=e.target.value;save()};
  $('#cpy').onclick=()=>{const c=makeCode();S.lastBak=Date.now();S.pend=0;save();$('#code').value=c;$('#code').select();(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>$('#impMsg').textContent='Kopiert!',()=>$('#impMsg').textContent='Markiert – jetzt kopieren.')};
@@ -451,7 +478,8 @@ $('#gExit').onclick=()=>stopGame();
 $('#gPause').onclick=()=>{if(!G)return;G.paused=!G.paused;$('#gPause').textContent=G.paused?'Weiter':'Pause';if(G.mode!=='practice'){G.paused?ac.suspend():ac.resume()}if(!G.paused)G.last=ac.currentTime;$('#gCenter').innerHTML=G.paused?'<div class="wait">Pause</div>':''};
 $('#gHear').onclick=()=>{if(!G||!G.cur)return;for(const x of G.cur.tabs)tone(x.midi+keyOff(),ac.currentTime+.02,1,G.cur.tabs.length>1?.09:.16);G.mute=ac.currentTime+1.3};
 
-renderNav();render();
+function showKey(isNew){const b=modal(`<h2>${isNew?'Dein Sync-Schlüssel':'Sync-Schlüssel'}</h2><p>Gib diesen Schlüssel auf deinem anderen Gerät unter Einstellungen › Cloud-Sync ein. Bewahre ihn auf, z. B. in der Notizen-App: Wer ihn kennt, kann deinen Fortschritt sehen und ändern.</p><p style="font:700 22px ui-monospace,monospace;word-break:break-all;background:#120b24;padding:12px;border-radius:10px">${SY.key}</p><div class="row"><button class="cool" id="syCp">Kopieren</button><button class="hot" data-close>Fertig</button></div><p id="syCpM" class="mute"></p>`);b.querySelector('#syCp').onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(SY.key):Promise.reject()).then(()=>b.querySelector('#syCpM').textContent='Kopiert!',()=>b.querySelector('#syCpM').textContent='Bitte manuell markieren und kopieren.')}}
+renderNav();render();setSy(syState);syncNow();
 window.__HH={CH,ORDER,parseSeq,yin,nearest,S};
 }
 </script>
