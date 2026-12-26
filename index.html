@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <title>Harp Hero</title>
-<meta name="description" content="Blues Harp lernen mit Tonerkennung: Kapitel von Einzeltönen bis Bendings, Lieder im Guitar-Hero-Stil.">
+<meta name="description" content="Blues Harp lernen mit Tonerkennung: 7 Kapitel von Einzeltönen bis Slow Blues, Lieder im Guitar-Hero-Stil, Jam-Session mit Band, Gehörtraining und Fortschritt mit Abzeichen.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23ff5f1f%22/%3E%3Crect x=%224%22 y=%2213%22 width=%2224%22 height=%226%22 fill=%22%230b0716%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow+Condensed:wght@500;700;800&family=Barlow:wght@400;600;700&display=swap">
@@ -88,6 +88,14 @@ details summary{cursor:pointer;color:var(--blow);font-weight:600}
 .txt p{margin:8px 0}.txt ul{margin:6px 0;padding-left:20px}
 .done{color:var(--ok);font-weight:700}
 .bnr{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:14px;border-color:var(--gold);background:linear-gradient(180deg,#3a2a0a,#1b1233)}
+.heat{display:flex;gap:2px;height:14px;border-radius:7px;overflow:hidden;margin:12px 0}.heat i{min-width:2px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.kpis div{background:linear-gradient(180deg,#22164099,#160d2b);border:1px solid var(--line);border-radius:16px;padding:14px;color:var(--mute);font-size:14px}.kpis b{display:block;font:clamp(24px,5vw,36px)/1.1 Bungee;color:var(--ink)}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;height:140px;align-items:end}.bars div{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}.bars i{display:block;width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--blow),#1679ff)}.bars span{font-size:12px;color:var(--mute)}
+.prow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;margin:8px 0;font-size:15px}.prow span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.bdg{border:1px solid var(--line);border-radius:12px;padding:10px;opacity:.45}.bdg.ok{opacity:1;border-color:var(--gold);background:#3a2a0a55}.bdg b{color:var(--gold);font-size:22px;margin-right:6px}.bdg span{font:700 17px 'Barlow Condensed'}.bdg small{display:block;color:var(--mute)}
+#eLvl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));width:100%}#eLvl button{white-space:nowrap}
+.gem.slot{background:#120b24;border:2px dashed var(--line);color:var(--mute);box-shadow:none}.gem.slot.nx{border-color:var(--gold);color:var(--gold)}.gem.dim{opacity:.6}
 .set{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
 .set label{font-weight:600}.set small{display:block;color:var(--mute);font-weight:400}
 </style>
@@ -180,46 +188,60 @@ const gemCls=x=>x.bend?'gx':x.draw?'gd':'gb';
 
 /* ---------- Kapitel ---------- */
 const CH=[
-{n:1,title:'Wiedereinstieg',intro:'Harp richtig halten, entspannt atmen und vor allem: saubere Einzeltöne. Alles in der Mitte der Harp, Loch 4 bis 7.',items:[
+{n:1,short:'Einstieg',title:'Wiedereinstieg',intro:'Harp richtig halten, entspannt atmen und vor allem: saubere Einzeltöne. Alles in der Mitte der Harp, Loch 4 bis 7.',items:[
  {type:'tech',id:'t-haltung',title:'Haltung & Atmung',hold:1.2,steps:'4 -4 4 -4',text:`<p>Die Harp liegt in der linken Hand, <b>Zahlen nach oben</b>, Loch 1 (tiefe Töne) links. Die rechte Hand bildet dahinter eine lockere Schale.</p><ul><li>Nicht pusten oder saugen: <b>durch die Harp atmen</b>, als würdest du ruhig Luft holen.</li><li>Die Luft kommt aus dem Bauch, Schultern bleiben locker.</li><li>Lippen weit über die Harp schieben, nicht nur vorne antippen.</li></ul><p>Übung: Loch 4 blasen und ziehen, jeweils kurz halten.</p>`},
  {type:'tech',id:'t-einzel',title:'Saubere Einzeltöne',hold:1.2,steps:'4 5 6 -4 -5 -6',text:`<p>Zwei Methoden, die du kennen solltest:</p><ul><li><b>Lippen spitzen (Pucker)</b>: Lippen formen eine kleine Öffnung wie beim Pfeifen. Einfacher Einstieg.</li><li><b>Zungenblock</b>: Mund über 4 Löcher, die Zunge deckt die linken 3 ab. Später wichtig für Blues-Sounds.</li></ul><p>Klingt es „matschig“, erwischst du zwei Löcher. Lippen ein wenig enger machen und die Harp minimal verschieben.</p>`},
  {type:'song',id:'s-lang',title:'Lange Töne',sub:'Halten, wechseln, ruhig atmen',bpm:70,seq:'4:2 -4:2 5:2 -5:2 6:2 -5:2 5:2 -4:2 4:4'},
  {type:'song',id:'s-leiter',title:'C-Dur-Tonleiter',sub:'Rauf und runter in der Mitte',bpm:72,seq:'4:1 -4:1 5:1 -5:1 6:1 -6:1 -7:1 7:2 r:1 7:1 -7:1 -6:1 6:1 -5:1 5:1 -4:1 4:2'},
  {type:'song',id:'s-spruenge',title:'Sprünge',sub:'Gezielt Löcher treffen',bpm:70,seq:'4:1 5:1 4:1 6:1 4:1 5:1 6:2 -4:1 -5:1 -4:1 -6:1 5:1 -4:1 4:2'}
 ]},
-{n:2,title:'Erste Melodien',intro:'Bekannte Kinder- und Volkslieder. Jetzt kommt Rhythmus dazu: Töne sauber neu anstoßen, ohne die Luft abzureißen.',items:[
+{n:2,short:'Melodien',title:'Erste Melodien',intro:'Bekannte Kinder- und Volkslieder. Jetzt kommt Rhythmus dazu: Töne sauber neu anstoßen, ohne die Luft abzureißen.',items:[
  {type:'tech',id:'t-rhythmus',title:'Rhythmus & Zungenstoß',hold:.9,steps:'5 -5 6 -6 6 5',text:`<p>Wiederholte Töne trennst du nicht mit dem Atem, sondern mit der Zunge:</p><ul><li>Beim Blasen leise <b>„ta“</b> denken, beim Ziehen <b>„da“</b> oder „ka“.</li><li>Die Luft fließt weiter, die Zunge tippt nur kurz.</li></ul><p>So klingen Lieder wie „Alle meine Entchen“ klar und rhythmisch.</p>`},
  {type:'song',id:'s-entchen',title:'Alle meine Entchen',sub:'Kinderlied, traditionell',bpm:92,seq:'4:1 -4:1 5:1 -5:1 6:2 6:2 -6:1 -6:1 -6:1 -6:1 6:4 -6:1 -6:1 -6:1 -6:1 6:4 -5:1 -5:1 -5:1 -5:1 5:2 5:2 -4:1 -4:1 -4:1 -4:1 4:4'},
  {type:'song',id:'s-haenschen',title:'Hänschen klein',sub:'Kinderlied, traditionell',bpm:100,seq:'6:1 5:1 5:2 -5:1 -4:1 -4:2 4:1 -4:1 5:1 -5:1 6:1 6:1 6:2 6:1 5:1 5:2 -5:1 -4:1 -4:2 4:1 5:1 6:1 6:1 4:4 -4:1 -4:1 -4:1 -4:1 -4:1 5:1 -5:2 5:1 5:1 5:1 5:1 5:1 -5:1 6:2 6:1 5:1 5:2 -5:1 -4:1 -4:2 4:1 5:1 6:1 6:1 4:4'},
  {type:'song',id:'s-weihnacht',title:'Morgen kommt der Weihnachtsmann',sub:'Volkslied, traditionell',bpm:92,seq:'4:1 4:1 6:1 6:1 -6:1 -6:1 6:2 -5:1 -5:1 5:1 5:1 -4:1 -4:1 4:2 6:1 6:1 -5:1 -5:1 5:1 5:1 -4:2 6:1 6:1 -5:1 -5:1 5:1 5:1 -4:2 4:1 4:1 6:1 6:1 -6:1 -6:1 6:2 -5:1 -5:1 5:1 5:1 -4:1 -4:1 4:2'},
  {type:'song',id:'s-ode',title:'Ode an die Freude',sub:'Beethoven, 9. Sinfonie',bpm:100,seq:'5:1 5:1 -5:1 6:1 6:1 -5:1 5:1 -4:1 4:1 4:1 -4:1 5:1 5:1.5 -4:.5 -4:2 5:1 5:1 -5:1 6:1 6:1 -5:1 5:1 -4:1 4:1 4:1 -4:1 5:1 -4:1.5 4:.5 4:2'}
 ]},
-{n:3,title:'Volkslieder & Spirituals',intro:'Größerer Tonumfang, schnellere Wechsel und das obere Register, wo Blasen und Ziehen die Rollen tauschen.',items:[
+{n:3,short:'Volkslieder',title:'Volkslieder & Spirituals',intro:'Größerer Tonumfang, schnellere Wechsel und das obere Register, wo Blasen und Ziehen die Rollen tauschen.',items:[
  {type:'tech',id:'t-oben',title:'Das obere Register',hold:1,steps:'7 -8 8 9 8 -8 7',text:`<p>Ab Loch 7 ändert sich die Logik: Bis Loch 6 ist der <b>Ziehton</b> der höhere, ab Loch 7 der <b>Blaston</b>.</p><ul><li>Die C-Dur-Tonleiter oben: 7, −8, 8, −9, 9, −10, 10.</li><li>Hohe Töne brauchen weniger Luft. Ganz sanft atmen, sonst quietscht es.</li></ul>`},
  {type:'song',id:'s-susanna',title:'Oh! Susanna',sub:'Stephen Foster, 1848',bpm:110,seq:'4:.5 -4:.5 5:1 6:1 6:1.5 -6:.5 6:1 5:1 4:1.5 -4:.5 5:1 5:1 -4:1 4:1 -4:3 4:.5 -4:.5 5:1 6:1 6:1.5 -6:.5 6:1 5:1 4:1.5 -4:.5 5:1 5:1 -4:1 -4:1 4:3'},
  {type:'song',id:'s-saints',title:'When the Saints',sub:'Spiritual, traditionell',bpm:112,seq:'r:1 4:1 5:1 -5:1 6:4 r:1 4:1 5:1 -5:1 6:4 r:1 4:1 5:1 -5:1 6:2 5:2 4:2 5:2 -4:4 r:2 5:1 5:1 -4:2 4:3 4:1 5:2 6:2 6:1 -5:3 r:1 5:1 -5:1 6:2 5:2 4:2 -4:2 4:4'},
  {type:'song',id:'s-jingle',title:'Jingle Bells',sub:'J. L. Pierpont, 1857',bpm:116,seq:'5:1 5:1 5:2 5:1 5:1 5:2 5:1 6:1 4:1.5 -4:.5 5:4 -5:1 -5:1 -5:1.5 -5:.5 -5:1 5:1 5:1 5:.5 5:.5 5:1 -4:1 -4:1 5:1 -4:2 6:2 5:1 5:1 5:2 5:1 5:1 5:2 5:1 6:1 4:1.5 -4:.5 5:4 -5:1 -5:1 -5:1 -5:1 -5:1 5:1 5:1 5:.5 5:.5 6:1 6:1 -5:1 -4:1 4:4'},
  {type:'song',id:'s-grace',title:'Amazing Grace',sub:'Spiritual, im oberen Register',bpm:84,seq:'6:1 7:2 8:.5 7:.5 8:2 -8:1 7:2 -6:1 6:2 6:1 7:2 8:.5 7:.5 8:2 -8:1 9:5 8:1 9:2 8:.5 9:.5 9:2 8:1 7:2 6:1 -6:1.5 7:.5 -6:1 6:2 6:1 7:2 8:.5 7:.5 8:2 -8:1 7:5'}
 ]},
-{n:4,title:'Blues in 2. Position',intro:'Jetzt wird es Blues: Auf der C-Harp spielst du in G. Der Grundton sitzt auf −2, fast alles wird gezogen. Mit Begleitband im 12-Takt-Schema.',items:[
+{n:4,short:'Blues',title:'Blues in 2. Position',intro:'Jetzt wird es Blues: Auf der C-Harp spielst du in G. Der Grundton sitzt auf −2, fast alles wird gezogen. Mit Begleitband im 12-Takt-Schema.',items:[
  {type:'tech',id:'t-cross',title:'Cross Harp: die 2. Position',hold:1.1,steps:'-2 -3 -4 4 -2',text:`<p>Blues-Spieler nutzen die C-Harp meistens in <b>G</b>, das nennt man 2. Position oder „Cross Harp“.</p><ul><li><b>Grundton: −2</b> (gleich hoch wie 3 geblasen).</li><li>Die wichtigsten Töne liegen auf den Ziehkanälen 1 bis 4. Genau dort kann man später benden.</li><li>Das 12-Takt-Schema: 4 Takte I, 2 Takte IV, 2 Takte I, dann V, IV, I, V.</li></ul><p>Akkorde wie <span class="gem gd">-1-2-3</span> spielst du mit breitem Mund über drei Löcher. Bewertet wird dabei großzügig.</p>`},
  {type:'song',id:'s-grund',title:'Grundton-Groove',sub:'12 Takte, ein Ton pro Akkord',bpm:80,backing:true,seq:by12(c=>c==='I'?'-2:4':c==='IV'?'4:4':'-4:4')},
  {type:'song',id:'s-train',title:'Zug-Shuffle',sub:'Akkorde im Shuffle',bpm:80,backing:true,seq:by12(c=>c==='I'?'[-1,-2,-3]:1 [-1,-2,-3]:1 [1,2,3]:1 [-1,-2,-3]:1':c==='IV'?'[1,2,3]:2 [1,2,3]:2':'[-3,-4]:2 [-3,-4]:2')},
  {type:'song',id:'s-lick',title:'Erster Blues-Lick',sub:'12 Takte ohne Bendings',bpm:80,backing:true,seq:'-2:1 -3:1 -4:2 4:1 -4:1 -3:1 -2:1 -2:4 r:2 -3:1 -4:1 4:2 5:2 4:1 -3:1 -2:2 -2:1 -3:1 -4:2 -3:1 -2:3 -4:2 5:2 4:2 -3:2 -2:4 -1:2 r:2'},
  {type:'song',id:'s-call',title:'Call & Response',sub:'Frage, Antwort, 12 Takte',bpm:84,backing:true,seq:'-4:1 5:1 -4:1 4:1 -2:4 -4:1 5:1 -4:1 4:1 -2:4 4:1 5:1 4:1 -3:1 4:4 -4:1 5:1 -4:1 4:1 -2:4 -4:2 5:2 4:1 -3:1 -2:2 -2:4 -1:4'}
 ]},
-{n:5,title:'Bendings & Riffs',intro:'Das Herz des Blues: Töne nach unten ziehen. Erst mit dem Bend-Messer üben, dann in Licks und Riffs einsetzen.',items:[
+{n:5,short:'Bendings',title:'Bendings & Riffs',intro:'Das Herz des Blues: Töne nach unten ziehen. Erst mit dem Bend-Messer üben, dann in Licks und Riffs einsetzen.',items:[
  {type:'tech',id:'t-bend1',title:'Bending-Technik',hold:1,steps:"-4 -4' -4 -1 -1' -6 -6'",text:`<p>Beim Benden ziehst du einen Ton tiefer, nicht durch mehr Kraft, sondern durch die <b>Form deines Mundraums</b>:</p><ul><li>Langsam von <b>„i“</b> zu <b>„u“</b> wechseln, als würdest du „ihuu“ flüstern.</li><li>Die Zunge geht nach hinten unten, der Kiefer sinkt etwas.</li><li>Nicht stärker saugen! Der Luftstrom bleibt sanft.</li></ul><p>Am besten erst im Tab <b>Bend-Messer</b> herantasten, dort siehst du die Nadel wandern.</p>`},
  {type:'tech',id:'t-bend2',title:'Tiefe Bendings auf 2 und 3',hold:1,steps:"-2 -2' -2'' -3 -3' -3''",text:`<p>Loch 2 und 3 lassen sich weiter benden, bis zu einem Ganzton (−2'') bzw. 1½ Tönen (−3''').</p><ul><li>−3' ist die „Blue Note“ in G-Blues: der wichtigste Bend überhaupt.</li><li>Je tiefer der Bend, desto weiter hinten im Hals sitzt das „u“.</li></ul>`},
  {type:'song',id:'s-bluesscale',title:'Blues-Tonleiter',sub:"G-Blues mit −3' und −4'",bpm:72,backing:true,seq:"-2:1 -3':1 4:1 -4':1 -4:1 -5:1 6:2 6:1 -5:1 -4:1 -4':1 4:1 -3':1 -2:2 -2:1 -3':1 4:1 -4':1 -4:1 -5:1 6:2 6:1 -5:1 -4:1 -4':1 4:1 -3':1 -2:2"},
  {type:'song',id:'s-bendlick',title:'Bend-Lick',sub:'12 Takte Blues mit Bendings',bpm:76,backing:true,seq:"-3':1 -2:1 -3':1 -4:1 4:1 -4':1 -4:2 -3':.5 -3:.5 -2:3 r:4 4:1 -4':1 -4:2 -4':1 4:1 -3':2 -2:1 -3':1 -2:2 r:4 -4:2 -4':1 4:1 -3':2 -2:2 -2:1 -3':1 -4:1 -3':1 -2:2 r:2"},
- {type:'song',id:'s-boogie',title:'Boogie-Riff',sub:'Laufender Riff durchs 12-Takt-Schema',bpm:80,backing:true,seq:by12((c,i)=>c==='I'?'-2:.5 -3:.5 -4:.5 5:.5 -5:.5 5:.5 -4:.5 -3:.5':c==='IV'?'4:.5 5:.5 6:.5 -6:.5 6:.5 5:.5 4:.5 5:.5':"-4:2 -4':1 4:1")}
+ {type:'song',id:'s-boogie',title:'Boogie-Riff',sub:'Laufender Riff durchs 12-Takt-Schema',bpm:80,backing:true,groove:'boogie',seq:by12((c,i)=>c==='I'?'-2:.5 -3:.5 -4:.5 5:.5 -5:.5 5:.5 -4:.5 -3:.5':c==='IV'?'4:.5 5:.5 6:.5 -6:.5 6:.5 5:.5 4:.5 5:.5':"-4:2 -4':1 4:1")}
+]},
+{n:6,short:'Lagerfeuer',title:'Lagerfeuer-Klassiker',intro:'Bekannte Melodien zum Mitspielen, mit Vibrato für lange Töne. Freigeschaltet nach Kapitel 3 – oder nach Kapitel 5.',items:[
+ {type:'tech',id:'t-vibrato',title:'Vibrato & Ausdruck',hold:2,steps:'-4 5 -6 6',text:`<p>Vibrato macht lange Töne lebendig. Zwei Wege:</p><ul><li><b>Hand-Vibrato</b>: Die rechte Hand öffnet und schließt die Schale um die Harp rhythmisch – „wah-wah-wah“.</li><li><b>Kehl-Vibrato</b>: Leise „ha-ha-ha“ in den Atem flüstern, ohne den Ton abzureißen.</li></ul><p>Übung: Jeden Ton 2 Sekunden halten und dabei pulsieren lassen. Die Erkennung bleibt dabei großzügig.</p>`},
+ {type:'song',id:'s-jakob',title:'Bruder Jakob',sub:'Kanon, traditionell',bpm:100,seq:'4:1 -4:1 5:1 4:1 4:1 -4:1 5:1 4:1 5:1 -5:1 6:2 5:1 -5:1 6:2 6:.5 -6:.5 6:.5 -5:.5 5:1 4:1 6:.5 -6:.5 6:.5 -5:.5 5:1 4:1 4:1 3:1 4:2 4:1 3:1 4:2'},
+ {type:'song',id:'s-tanne',title:'O Tannenbaum',sub:'Volkslied, traditionell',bpm:84,seq:'3:1 4:.75 4:.25 4:1.5 -4:.5 5:.75 5:.25 5:1.5 5:.5 -4:.5 5:.5 -5:1 -3:1 -4:1 4:2 3:1 4:.75 4:.25 4:1.5 -4:.5 5:.75 5:.25 5:1.5 5:.5 -4:.5 5:.5 -5:1 -3:1 -4:1 4:2'},
+ {type:'song',id:'s-birthday',title:'Happy Birthday',sub:'Geburtstagsständchen, oberes Register',bpm:96,seq:'6:.75 6:.25 -6:1 6:1 7:1 -7:2 6:.75 6:.25 -6:1 6:1 -8:1 7:2 6:.75 6:.25 9:1 8:1 7:1 -7:1 -6:2 -9:.75 -9:.25 8:1 7:1 -8:1 7:2'},
+ {type:'song',id:'s-auld',title:'Auld Lang Syne',sub:'Schottisch, 1788 – oberes Register',bpm:88,seq:'6:1 7:1.5 7:.5 7:1 8:1 -8:1.5 7:.5 -8:1 8:.5 -8:.5 7:1.5 7:.5 8:1 9:1 -10:3 -10:1 9:1.5 8:.5 8:1 7:1 -8:1.5 7:.5 -8:1 8:.5 -8:.5 7:1.5 -6:.5 -6:1 6:1 7:3'}
+]},
+{n:7,short:'Bühne',title:'Blues-Bühne',intro:'Die Königsklasse: Slow Blues mit tiefen Bendings, Chicago Shuffle, Dampflok-Rhythmus und dein Meisterstück. Mit verschiedenen Grooves der Band.',items:[
+ {type:'tech',id:'t-groove',title:'Groove & Gefühl',hold:1.2,steps:"-2 -2'' -3' -4 -1",text:`<p>Blues lebt von Pausen, langen Tönen und Bendings, die „weinen“.</p><ul><li><b>Slow Blues</b>: Töne lange halten, langsam in den Bend hinein- und wieder herausgleiten.</li><li><b>Dampflok</b>: Akkorde abwechselnd ziehen und blasen und dabei „hu-ka hu-ka“ denken.</li><li><b>Dynamik</b>: Mal leise, mal laut. Die Erkennung kommt mit beidem klar.</li></ul><p>−2'' ist die kleine Septime (F) – der typische Blues-Ton über dem G-Akkord.</p>`},
+ {type:'song',id:'s-slow',title:'Slow Blues in G',sub:'Lange Töne, tiefe Bendings',bpm:60,backing:true,groove:'slow',seq:"-2:3 -3':1 -3':1 -3:1 -2:2 4:1 -4':1 -4:2 -4:1 -3':1 -2:2 4:4 -4':1 4:1 -3':2 -2:4 r:2 -3:1 -4:1 -4:3 -4':1 4:2 -3':2 -2:2 -2'':1 -2:1 -1:4"},
+ {type:'song',id:'s-chicago',title:'Chicago Shuffle',sub:'Riff durchs 12-Takt-Schema',bpm:96,backing:true,groove:'shuffle',seq:by12(c=>c==='I'?"-4:.5 -4:.5 -4:1 -3':.5 -2:.5 -2:1":c==='IV'?"4:.5 4:.5 4:1 -3':.5 -2:.5 -2:1":'-4:1 5:1 -4:1 -3:1')},
+ {type:'song',id:'s-lok',title:'Dampflok',sub:'Akkord-Rhythmus mit Pfiff',bpm:108,backing:true,groove:'train',seq:by12((c,i)=>i%4===3?'[-4,-5]:2 [-4,-5]:2':c==='I'?'[-1,-2]:.5 [1,2]:.5 [-1,-2]:.5 [1,2]:.5 [-1,-2]:.5 [1,2]:.5 [-1,-2]:.5 [1,2]:.5':c==='IV'?'[1,2,3]:.5 [1,2,3]:.5 [1,2,3]:1 [1,2,3]:.5 [1,2,3]:.5 [1,2,3]:1':'[-3,-4]:1 [-3,-4]:1 [-3,-4]:1 [-3,-4]:1')},
+ {type:'song',id:'s-meister',title:'Meisterstück',sub:'12-Takt-Solo mit allem, was du kannst',bpm:88,backing:true,groove:'boogie',seq:"-2:1 -3':.5 -3:.5 -4:1 -4':.5 -4:.5 5:1 -5:1 6:2 -6:1 6:1 -5:1 -4:1 -3:1 -2:3 4:1 5:1 6:1 -6:1 7:2 -6:1 6:1 -4:1 -4':1 4:1 -3':1 -2:4 -4:2 -5:1 -4:1 4:1 -3':1 -3'':1 -2:1 [-1,-2,-3]:1 [1,2,3]:1 [-1,-2,-3]:2 -1:2 -2:2"}
 ]}];
 const ORDER=[];CH.forEach(c=>c.items.forEach(it=>{it.ch=c.n;ORDER.push(it);if(it.type==='song'){const p=parseSeq(it.seq);it.notes=p.notes;it.len=p.len}else it.tabs=it.steps.split(' ').map(parseTab)}));
 
 /* ---------- Speicher ---------- */
 const KEY='harpHero.v1';
-const DEF={stars:{},best:{},practiced:{},done:{},open:{},check:false,tempo:{},view:'start',pend:0,lastBak:0,snooze:0,a2hs:false,set:{tol:40,lat:80,metro:true,backing:true,key:'C',sens:'mid'}};
+const DEF={stars:{},best:{},practiced:{},done:{},open:{},check:false,tempo:{},view:'start',pend:0,lastBak:0,snooze:0,a2hs:false,log:{},hist:{},ear:{},maxc:0,jamSec:0,jam:{style:'shuffle',bpm:84},set:{tol:40,lat:80,metro:true,backing:true,key:'C',sens:'mid',goal:10,floor:0}};
 let S=JSON.parse(JSON.stringify(DEF));
 try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)S={...S,...v,set:{...S.set,...(v.set||{})}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof syncSoon==='function')syncSoon()};
@@ -228,8 +250,17 @@ const SB_URL='https://xnpwcyaanmbmsnpvelgo.supabase.co',SB_KEY='sb_publishable_h
 let SY={key:'',last:0};try{SY={...SY,...JSON.parse(localStorage.getItem(SKEY)||'{}')}}catch(e){}
 let syState=SY.key?'wartet':'aus',syTimer=null,syBusy=false,syLastSent='';
 const saveSY=()=>{try{localStorage.setItem(SKEY,JSON.stringify(SY))}catch(e){}};
-const prog=()=>({stars:S.stars,best:S.best,practiced:S.practiced,done:S.done,open:S.open,check:S.check});
-function mergeProg(v){if(!v)return;for(const k of['stars','best'])for(const id in v[k]||{})S[k][id]=Math.max(S[k][id]||0,+v[k][id]||0);for(const k of['practiced','done','open'])Object.assign(S[k],v[k]||{});S.check=S.check||!!v.check}
+const r1=x=>Math.round(x);const prog=()=>({stars:S.stars,best:S.best,practiced:S.practiced,done:S.done,open:S.open,check:S.check,log:Object.fromEntries(Object.entries(S.log).map(([k,v])=>[k,r1(v)])),hist:S.hist,ear:S.ear,maxc:S.maxc,jamSec:r1(S.jamSec||0)});
+function mergeProg(v){if(!v)return;for(const k of['stars','best'])for(const id in v[k]||{})S[k][id]=Math.max(S[k][id]||0,+v[k][id]||0);for(const k of['practiced','done','open'])Object.assign(S[k],v[k]||{});S.check=S.check||!!v.check;
+ for(const d in v.log||{})S.log[d]=Math.max(S.log[d]||0,+v.log[d]||0);
+ for(const id in v.hist||{}){const m=new Map((S.hist[id]||[]).map(e=>[e[0],e]));for(const e of v.hist[id]||[])m.set(e[0],e);S.hist[id]=[...m.values()].sort((a,b)=>a[0]-b[0]).slice(-20)}
+ for(const l in v.ear||{})S.ear[l]=Math.max(S.ear[l]||0,+v.ear[l]||0);S.maxc=Math.max(S.maxc||0,+v.maxc||0);S.jamSec=Math.max(S.jamSec||0,+v.jamSec||0)}
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>ds(new Date());
+let tAcc=0;function addTime(dt){if(!(dt>0)||dt>.5)return;const d=today();S.log[d]=(S.log[d]||0)+dt;tAcc+=dt;if(tAcc>15){tAcc=0;save()}}
+function streak(){let n=0;const d=new Date();if((S.log[ds(d)]||0)<60)d.setDate(d.getDate()-1);while((S.log[ds(d)]||0)>=60){n++;d.setDate(d.getDate()-1)}return n}
+function streakMax(){const k=Object.keys(S.log).filter(x=>S.log[x]>=60).sort();let best=0,cur=0,prev=null;for(const x of k){const t=new Date(x+'T12:00');cur=prev&&Math.round((t-prev)/864e5)===1?cur+1:1;best=Math.max(best,cur);prev=t}return best}
+const fmtMin=s=>s>=3600?Math.floor(s/3600)+' Std. '+Math.floor(s%3600/60)+' Min.':Math.floor(s/60)+' Min.';
+const fmtClock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 async function rpc(fn,body){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error('HTTP '+r.status);const t=await r.text();return t?JSON.parse(t):null}
 function genKey(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=new Uint8Array(24);crypto.getRandomValues(b);let k='';b.forEach((x,i)=>{k+=A[x%32];if(i%4===3&&i<23)k+='-'});return k}
 const normKey=k=>k.trim().toUpperCase().replace(/[^A-Z0-9-]/g,'');
@@ -241,7 +272,7 @@ async function syncNow(){if(!SY.key||syBusy||SB_URL.includes('__'))return;syBusy
   if(!r||JSON.stringify(r.data)!==now){await rpc('hh_save',{k:SY.key,d:prog()})}
   syLastSent=now;SY.last=Date.now();saveSY();S.pend=0;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}setSy('ok')}
  catch(e){setSy('fehler')}finally{syBusy=false}}
-function syncSoon(){if(!SY.key)return;if(JSON.stringify(prog())===syLastSent)return;clearTimeout(syTimer);syTimer=setTimeout(syncNow,1500)}
+function syncSoon(){if(!SY.key)return;if(JSON.stringify(prog())===syLastSent)return;clearTimeout(syTimer);syTimer=setTimeout(syncNow,5000)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow()});
 const DAY=864e5;
 function makeCode(){const {view,pend,lastBak,snooze,a2hs,...rest}=S;return'HH1:'+btoa(unescape(encodeURIComponent(JSON.stringify(rest))))}
@@ -256,7 +287,9 @@ function backup(){const c=makeCode(),done=()=>{S.lastBak=Date.now();S.pend=0;S.s
  (navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>show(true),()=>show(false))}
 const keyOff=()=>KEYS[S.set.key]||0;
 const isDone=it=>it.type==='tech'?!!S.done[it.id]:(S.stars[it.id]||0)>=2;
-function unlocked(it){const i=ORDER.indexOf(it);if(i===0||S.open[it.id]||isDone(ORDER[i-1]))return true;return S.check&&it===CH[1].items[0]}
+const ALT={};ALT[CH[5].items[0].id]=CH[2].items.at(-1);ALT[CH[6].items[0].id]=CH[4].items.at(-1);
+const prevOf=it=>ALT[it.id]||ORDER[ORDER.indexOf(it)-1];
+function unlocked(it){const i=ORDER.indexOf(it);if(i===0||S.open[it.id]||isDone(ORDER[i-1]))return true;if(ALT[it.id]&&isDone(ALT[it.id]))return true;return S.check&&it===CH[1].items[0]}
 
 /* ---------- Audio ---------- */
 let ac,master,analyser,abuf,micOn=false,noise,micStream=null;const RECS={};
@@ -272,9 +305,14 @@ function click(t,acc){const o=ac.createOscillator(),g=ac.createGain();o.frequenc
 function kick(t){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);o.connect(g);g.connect(master);env(g,t,.003,.7,.28);o.start(t);o.stop(t+.32)}
 function nz(t,hp,v,dec){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;f.type='highpass';f.frequency.value=hp;s.connect(f);f.connect(g);g.connect(master);env(g,t,.002,v,dec);s.start(t);s.stop(t+dec+.05)}
 function bassN(m,t,dur){const o=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';o.frequency.value=mf(m);lp.type='lowpass';lp.frequency.value=420;o.connect(lp);lp.connect(g);g.connect(master);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.01);g.gain.exponentialRampToValueAtTime(.05,t+dur*.9);g.gain.linearRampToValueAtTime(0,t+dur);o.start(t);o.stop(t+dur+.02)}
-const BOOG=[0,4,7,9];
+const BOOG=[0,4,7,9],WALK=[0,4,7,9,10,9,7,4];
+function stab(m,t,dur){for(const iv of[0,4,7,10]){const o=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain();o.type='triangle';o.frequency.value=mf(m+iv);lp.type='lowpass';lp.frequency.value=1800;o.connect(lp);lp.connect(g);g.connect(master);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.01);g.gain.exponentialRampToValueAtTime(.002,t+dur);o.start(t);o.stop(t+dur+.02)}}
 function beatSounds(b,t,spb,o){const bb=((b%4)+4)%4;if(b<0){click(t,bb===0);return}
- if(o.backing){const root=43+keyOff()+PROG[Math.floor(b/4)%12];if(bb%2===0)kick(t);else nz(t,1800,.28,.14);nz(t,7000,.08,.04);nz(t+spb*2/3,7000,.05,.03);bassN(root+BOOG[bb],t,spb*.9)}
+ if(o.backing){const st=o.style||'shuffle',root=43+keyOff()+PROG[Math.floor((b+(o.off||0))/4)%12],sw=spb*2/3;
+  if(st==='train'){kick(t);if(bb%2)nz(t,1500,.2,.1);nz(t,5000,.07,.05);nz(t+sw,5000,.12,.06);bassN(root+(bb%2?7:0),t,spb*.8)}
+  else if(st==='slow'){if(bb%2===0)kick(t);else nz(t,1800,.3,.18);for(let k=0;k<3;k++)nz(t+k*spb/3,7000,k?.04:.07,.04);bassN(root+[0,7,12,7][bb],t,spb*.95);if(bb===0)stab(root+12,t,spb*1.6)}
+  else if(st==='boogie'){if(bb%2===0)kick(t);else nz(t,1800,.28,.14);nz(t,7000,.08,.04);nz(t+sw,7000,.05,.03);bassN(root+WALK[bb*2],t,sw*.95);bassN(root+WALK[bb*2+1],t+sw,(spb-sw)*.95)}
+  else{if(bb%2===0)kick(t);else{nz(t,1800,.28,.14);stab(root+12,t+sw,.18)}nz(t,7000,.08,.04);nz(t+sw,7000,.05,.03);bassN(root+BOOG[bb],t,spb*.9)}}
  else if(o.metro)click(t,bb===0)}
 
 /* ---------- Tonerkennung (YIN) ---------- */
@@ -285,7 +323,7 @@ function yin(x,sr){const minT=Math.floor(sr/2400),maxT=Math.min(Math.floor(sr/18
  if(tau<0){let mn=1,mt=-1;for(let t=minT;t<=maxT;t++)if(d[t]<mn){mn=d[t];mt=t}if(mn<.3)tau=mt;else return null}
  if(tau>minT&&tau<maxT){const a=d[tau-1],b=d[tau],c=d[tau+1],den=a-2*b+c;if(den)tau+=.5*(a-c)/den}return sr/tau}
 function detect(){if(!micOn)return null;analyser.getFloatTimeDomainData(abuf);let r=0;for(let i=0;i<abuf.length;i++)r+=abuf[i]*abuf[i];r=Math.sqrt(r/abuf.length);level=r;
- if(r<{low:.02,mid:.01,high:.005}[S.set.sens]){hist=[];return null}const f=yin(abuf,ac.sampleRate);if(!f){hist=[];return null}
+ if(r<(S.set.sens==='auto'&&S.set.floor?S.set.floor:({low:.02,mid:.01,high:.005}[S.set.sens]||.01))){hist=[];return null}const f=yin(abuf,ac.sampleRate);if(!f){hist=[];return null}
  hist.push(69+12*Math.log2(f/440));if(hist.length>3)hist.shift();const s=[...hist].sort((a,b)=>a-b);return s[Math.floor(s.length/2)]}
 function nearest(m){let best=null,bd=9;for(const x of ALL){const d=Math.abs(x.midi+keyOff()-m);if(d<bd||(d===bd&&!x.draw)){bd=d;best=x}}return bd<.6?best:null}
 const matchTab=(x,m)=>Math.abs(x.midi+keyOff()-m)*100<=S.set.tol;
@@ -297,18 +335,19 @@ const closeModal=()=>{$('#mbox').querySelectorAll('audio').forEach(a=>a.pause())
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.hasAttribute('data-close'))closeModal()});
 
 /* ---------- Navigation & Ansichten ---------- */
-const VIEWS=[['start','Start'],...CH.map(c=>['k'+c.n,c.n+' '+c.title]),['bend','Bend-Messer'],['set','Einstellungen']];
+const VIEWS=[['start','Start'],...CH.map(c=>['k'+c.n,c.n+' '+c.short]),['jam','Jam'],['ear','Gehör'],['bend','Bend-Messer'],['stats','Fortschritt'],['set','Einstellungen']];
 function chUnlocked(c){return c.items.some(unlocked)}
 function renderNav(){$('#nav').innerHTML=VIEWS.map(([v,l])=>{const c=v[0]==='k'?CH[+v.slice(1)-1]:null;return`<button data-v="${v}" class="${S.view===v?'act':''}">${l}${c&&!chUnlocked(c)?' <span class="lk">(gesperrt)</span>':''}</button>`}).join('')}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){go(b.dataset.v)}});
-function go(v){S.view=v;save();stopBend();renderNav();render();window.scrollTo(0,0);const b=$(`#nav [data-v="${v}"]`);if(b)b.scrollIntoView({inline:'center',block:'nearest'})}
+function go(v){S.view=v;save();stopBend();if(E)E.active=false;renderNav();render();window.scrollTo(0,0);const b=$(`#nav [data-v="${v}"]`);if(b)b.scrollIntoView({inline:'center',block:'nearest'})}
 const starStr=n=>'<span class="stars">'+[1,2,3].map(i=>i<=n?'<b>★</b>':'★').join('')+'</span>';
 function nextItem(){return ORDER.find(it=>unlocked(it)&&!isDone(it))}
 
 function render(){const v=S.view,el=$('#view');
  if(v==='start'){const nx=nextItem(),totS=Object.values(S.stars).reduce((a,b)=>a+b,0);
-  el.innerHTML=bannerHTML()+`<section class="hero"><div><h1>Blues Harp.<br>Neu gelernt.</h1><p>Von den ersten sauberen Einzeltönen bis zu Bendings im 12-Takt-Blues. Harp Hero hört über das Mikrofon zu und bewertet jeden Ton – im Übungsmodus geduldig, im Auftritt im Takt.</p><div class="row"><button class="hot" id="goNext">${nx?'Weiter: '+nx.title:'Alles geschafft – frei spielen'}</button><span class="mute">${totS} von ${ORDER.filter(i=>i.type==='song').length*3} Sternen</span></div></div>${harpSVG()}</section>
+  el.innerHTML=bannerHTML()+`<section class="hero"><div><h1>Blues Harp.<br>Neu gelernt.</h1><p>Von den ersten sauberen Einzeltönen bis zum Meisterstück im 12-Takt-Blues. Harp Hero hört über das Mikrofon zu und bewertet jeden Ton – im Übungsmodus geduldig, im Auftritt im Takt. Dazu: Jam-Session mit Band, Gehörtraining und dein Fortschritt auf einen Blick.</p><div class="row"><button class="hot" id="goNext">${nx?'Weiter: '+nx.title:'Alles geschafft – frei spielen'}</button><span class="mute">${totS} von ${ORDER.filter(i=>i.type==='song').length*3} Sternen</span></div></div>${harpSVG()}</section>
   <div class="grid">
+   ${todayCard()}
    <div class="card"><h3>1 · Mikro-Test</h3><p class="mute">Spiel einen Ton. Hier siehst du, welches Loch erkannt wird.</p><div class="row"><span class="big" id="mtTab">–</span><span class="mute" id="mtHz"></span></div><div class="meter" style="margin-top:12px"><i id="mtLvl"></i></div><div class="row"><button class="cool" id="mtStart">${micOn?'Mikro läuft':'Mikro starten'}</button></div></div>
    <div class="card"><h3>2 · Einstiegs-Check</h3><p>Halte nacheinander 7 Töne in der Mitte der Harp. Schaffst du alle, ist <b>Kapitel 2</b> sofort freigeschaltet.</p><div class="row"><button class="hot" id="ckStart">Check starten</button>${S.check?'<span class="done">✓ bestanden</span>':''}</div></div>
    <div class="card"><h3>So liest du die Noten</h3><div class="legend"><span class="gem gb">4</span><span>Loch 4 <b>blasen</b> (blau)</span><span class="gem gd">-4</span><span>Loch 4 <b>ziehen</b> (orange)</span><span class="gem gx">-4'</span><span>ziehen und <b>benden</b>, ' = Halbton</span><span class="gem gd">-1-2-3</span><span>Akkord über mehrere Löcher</span></div></div>
@@ -321,19 +360,25 @@ function render(){const v=S.view,el=$('#view');
  if(v[0]==='k'){const c=CH[+v.slice(1)-1];const sStars=c.items.filter(i=>i.type==='song').reduce((a,i)=>a+(S.stars[i.id]||0),0),max=c.items.filter(i=>i.type==='song').length*3;
   el.innerHTML=bannerHTML()+`<div class="chap"><span class="num">${c.n}</span><div><h2>${c.title}</h2><p>${c.intro}</p><p class="mute">${sStars} / ${max} Sterne</p></div></div><div class="items">${c.items.map(itemHTML).join('')}</div>`;return}
  if(v==='bend'){el.innerHTML=bendHTML();initBend();return}
+ if(v==='jam'){el.innerHTML=jamHTML();initJam();return}
+ if(v==='ear'){el.innerHTML=earHTML();initEar();return}
+ if(v==='stats'){el.innerHTML=statsHTML();return}
  if(v==='set'){el.innerHTML=setHTML();initSet()}}
 
-function itemHTML(it){const lock=!unlocked(it),i=ORDER.indexOf(it),prev=ORDER[i-1];
+function todayCard(){const mt=(S.log[today()]||0)/60,goal=S.set.goal||10,st=streak(),pc=Math.min(100,mt/goal*100);
+ return`<div class="card"><h3>Heute</h3><div class="row" style="margin-top:0"><span class="big">${Math.floor(mt)}</span><span class="mute">von ${goal} Min. geübt${pc>=100?' – <b class="done">Ziel erreicht!</b>':''}<br>Serie: <b style="color:var(--ink)">${st} ${st===1?'Tag':'Tage'}</b> am Stück</span></div><div class="meter" style="margin-top:10px"><i style="width:${pc}%;background:linear-gradient(90deg,var(--draw),var(--gold))"></i></div><div class="row"><button data-goto="jam">Jam-Session</button><button data-goto="ear">Gehörtraining</button><button data-goto="stats" class="ghost">Fortschritt</button></div></div>`}
+function itemHTML(it){const lock=!unlocked(it),prev=prevOf(it);
  const lb=lock?`<div class="lockbar">Gesperrt: ${prev.type==='song'?'2 Sterne bei':'Übung'} „${prev.title}“ schaltet frei.<button data-open="${it.id}">Trotzdem öffnen</button></div>`:'';
  if(it.type==='tech')return`<div class="card it ${lock?'locked':''}"><div><div class="tag">TECHNIK</div><h3>${it.title}</h3></div><div>${S.done[it.id]?'<span class="done">✓ geschafft</span>':''}</div><div class="acts" style="display:block"><details ${S.done[it.id]?'':'open'}><summary>Erklärung</summary><div class="txt">${it.text}</div></details><div class="row"><button class="hot" data-ex="${it.id}">Übung starten</button><span class="mute">Töne: ${it.steps.split(' ').map(t=>`<span class="gem ${gemCls(parseTab(t))}" style="min-width:0;height:24px;font-size:14px">${t}</span>`).join(' ')}</span></div></div>${lb}</div>`;
  const tp=S.tempo[it.id]||100;
  return`<div class="card it ${lock?'locked':''}"><div><div class="tag">LIED${it.backing?' · MIT BAND':''}</div><h3>${it.title}</h3><div class="meta">${it.sub} · ${it.bpm} BPM · ${it.notes.length} Töne${S.best[it.id]?' · Rekord '+S.best[it.id]:''}${S.practiced[it.id]?' · geübt':''}</div></div>${starStr(S.stars[it.id]||0)}<div class="acts"><button data-play="demo" data-id="${it.id}">Anhören</button><button class="cool" data-play="practice" data-id="${it.id}">Üben</button><button class="hot" data-play="perform" data-id="${it.id}">Auftritt</button>${RECS[it.id]?`<button data-rec="${it.id}">Meine Aufnahme</button>`:''}<span class="seg" aria-label="Tempo">${[60,80,100].map(p=>`<button data-tp="${p}" data-id="${it.id}" class="${tp===p?'act':''}">${p}%</button>`).join('')}</span></div>${lb}</div>`}
 $('#view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,it=ORDER.find(x=>x.id===d.id||x.id===d.ex||x.id===d.open);
+ if(d.goto){go(d.goto);return}
  if(d.bak){backup();return}if(d.snz){S.snooze=Date.now()+2*DAY;save();render();return}if(d.a2hs){S.a2hs=true;save();render();return}
  if(d.open){S.open[d.open]=true;save();renderNav();render()}
  else if(d.tp){S.tempo[d.id]=+d.tp;save();render()}
  else if(d.play)startGame(it,d.play);
- else if(d.rec)modal(`<h2>${ORDER.find(x=>x.id===d.rec).title}</h2>${recHTML(d.rec)}<p class="mute">Die Aufnahme bleibt, bis du die Seite schließt oder das Stück erneut spielst. Zum Behalten: „Aufnahme speichern“.</p><div class="row"><button data-close>Schließen</button></div>`);
+ else if(d.rec)modal(`<h2>${d.rec==='jam'?'Jam-Session':ORDER.find(x=>x.id===d.rec).title}</h2>${recHTML(d.rec)}<p class="mute">Die Aufnahme bleibt, bis du die Seite schließt oder das Stück erneut spielst. Zum Behalten: „Aufnahme speichern“.</p><div class="row"><button data-close>Schließen</button></div>`);
  else if(d.ex)startHold({title:it.title,tabs:it.tabs,hold:it.hold,onDone:ok=>{if(ok){if(!S.done[it.id])gain();S.done[it.id]=true;save();renderNav();render()}}})});
 
 function harpSVG(){let h='';for(let i=0;i<10;i++)h+=`<rect x="${58+i*49}" y="96" width="34" height="34" rx="5" fill="#120b24"/><text x="${75+i*49}" y="82" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="22" fill="#4a3d6a">${i+1}</text>`;
@@ -351,14 +396,14 @@ function loopMic(){if(micLoopOn)return;micLoopOn=true;const f=()=>{const el=$('#
 let Hd=null;
 function startHold(o){actx();startMic().then(ok=>{if(!ok)return;Hd={...o,i:0,held:0,last:ac.currentTime,mute:0};$('#hTitle').textContent=o.title;$('#hold').classList.add('show');$('#hComb').innerHTML=Array.from({length:10},(_,i)=>`<span>${i+1}</span>`).join('');holdStep();requestAnimationFrame(holdLoop)})}
 function holdStep(){const x=Hd.tabs[Hd.i];$('#hSteps').innerHTML=Hd.tabs.map((t,i)=>`<span class="${i===Hd.i?'cur':i<Hd.i?'ok':''}">${t.t}</span>`).join('');const g=$('#hGem');g.className='gem '+gemCls(x);g.textContent=x.t;$('#hWhat').textContent=tabWord(x);Hd.held=0;[...$('#hComb').children].forEach((s,i)=>s.classList.toggle('on',i===x.hole-1))}
-function holdLoop(){if(!Hd)return;const now=ac.currentTime,dt=Math.min(.1,now-Hd.last);Hd.last=now;const x=Hd.tabs[Hd.i];let m=detect();if(now<Hd.mute)m=null;
+function holdLoop(){if(!Hd)return;const now=ac.currentTime,dt=Math.min(.1,now-Hd.last);Hd.last=now;const x=Hd.tabs[Hd.i];addTime(dt);let m=detect();if(now<Hd.mute)m=null;
  const det=m!=null?nearest(m):null;[...$('#hComb').children].forEach((s,i)=>s.classList.toggle('me',!!det&&det.hole===i+1));
  if(m!=null){const c=(m-(x.midi+keyOff()))*100;$('#hNd').style.left=(50+Math.max(-48,Math.min(48,c/150*48)))+'%';$('#hDet').textContent=matchTab(x,m)?'Treffer – halten!':Math.abs(c)<150?(c<0?'etwas zu tief':'etwas zu hoch'):'Du spielst '+(det?det.t:nname(m))}else $('#hDet').textContent='Spiel den Ton und halte ihn.';
  if(matchTab(x,m??-99))Hd.held+=dt;else Hd.held=Math.max(0,Hd.held-dt*.6);
  $('#hProg').style.width=Math.min(100,Hd.held/Hd.hold*100)+'%';
  if(Hd.held>=Hd.hold){tone(84,ac.currentTime,.08,.08);Hd.mute=ac.currentTime+.25;Hd.i++;if(Hd.i>=Hd.tabs.length){endHold(true);return}holdStep()}
  requestAnimationFrame(holdLoop)}
-function endHold(ok){const o=Hd;Hd=null;$('#hold').classList.remove('show');if(o&&o.onDone)o.onDone(ok);if(ok&&o.title!=='Einstiegs-Check')modal(`<h2>Geschafft!</h2><p>„${o.title}“ ist erledigt.</p><div class="row"><button class="hot" data-close>Weiter</button></div>`);if(S.view==='start')render()}
+function endHold(ok){const o=Hd;Hd=null;save();$('#hold').classList.remove('show');if(o&&o.onDone)o.onDone(ok);if(ok&&o.title!=='Einstiegs-Check')modal(`<h2>Geschafft!</h2><p>„${o.title}“ ist erledigt.</p><div class="row"><button class="hot" data-close>Weiter</button></div>`);if(S.view==='start')render()}
 $('#hExit').onclick=()=>endHold(false);
 $('#hSkip').onclick=()=>{if(!Hd)return;Hd.i++;if(Hd.i>=Hd.tabs.length){const o=Hd;Hd=null;$('#hold').classList.remove('show');modal('<h2>Fast!</h2><p>Du hast Töne übersprungen, deshalb zählt die Übung noch nicht als geschafft. Versuch es nochmal ohne Überspringen.</p><div class="row"><button class="hot" data-close>OK</button></div>');return}holdStep()};
 $('#hHear').onclick=()=>{if(!Hd)return;const x=Hd.tabs[Hd.i];tone(x.midi+keyOff(),actx().currentTime+.02,1);Hd.mute=ac.currentTime+1.3};
@@ -382,11 +427,13 @@ function bendLoop(){if(BM.run)return;BM.run=true;const f=()=>{if(!BM||!BM.run||S
 function setHTML(){const s=S.set,seg=(k,opts)=>`<span class="seg" data-k="${k}">${opts.map(([v,l])=>`<button data-val="${v}" class="${String(s[k])===String(v)?'act':''}">${l}</button>`).join('')}</span>`;
  return`<div class="chap"><span class="num">S</span><div><h2>Einstellungen</h2><p>Bewertung, Klang und Fortschritt.</p></div></div><div class="grid">
  <div class="card set"><label>Strenge der Tonhöhe<small>Wie nah am Zielton du liegen musst</small></label>${seg('tol',[[60,'locker'],[40,'mittel'],[25,'eng']])}
- <label>Mikro-Empfindlichkeit<small>„hoch“ bei leisem Spiel</small></label>${seg('sens',[['low','niedrig'],['mid','mittel'],['high','hoch']])}
+ <label>Mikro-Empfindlichkeit<small>„hoch“ bei leisem Spiel${s.floor?', „auto“ = gemessen':''}</small></label>${seg('sens',[['low','niedrig'],['mid','mittel'],['high','hoch'],...(s.floor?[['auto','auto']]:[])])}
+ <label>Tagesziel<small>Minuten pro Tag</small></label>${seg('goal',[[5,'5'],[10,'10'],[20,'20'],[30,'30']])}
  <label>Metronom im Auftritt</label>${seg('metro',[[true,'an'],[false,'aus']])}
  <label>Begleitband<small>Bei Blues-Stücken</small></label>${seg('backing',[[true,'an'],[false,'aus']])}
  <label>Verzögerung<small>Ausgleich fürs Mikro: <b id="latV">${s.lat} ms</b></small></label><input type="range" min="0" max="250" step="10" value="${s.lat}" id="lat" aria-label="Verzögerung">
  <label>Tonart der Harp<small>Tabs bleiben gleich</small></label><select id="key">${Object.keys(KEYS).map(k=>`<option ${s.key===k?'selected':''}>${k}</option>`).join('')}</select></div>
+ <div class="card"><h3>Kalibrierung</h3><p class="mute">Einmal pro Raum und Gerät. Verbessert Erkennung und Timing.</p><div class="row"><button class="cool" id="calN">Raumgeräusch messen</button><span class="mute">${s.floor?'Schwelle '+s.floor.toFixed(3)+' (auto)':'noch nicht gemessen'}</span></div><div class="row"><button class="cool" id="calL">Latenz messen</button><span class="mute">aktuell ${s.lat} ms</span></div><p class="mute" style="font-size:14px">Latenz: Lautsprecher an, Kopfhörer ab, still sein. Harp Hero spielt 6 Pieptöne und misst, wann das Mikro sie hört.</p></div>
  <div class="card"><h3>Cloud-Sync</h3><p class="mute">Sterne, Rekorde und Freischaltungen synchronisieren sich automatisch zwischen deinen Geräten.</p><p id="syStat" style="font-weight:600"></p>${SY.key?`<div class="row"><button class="cool" id="syNow">Jetzt synchronisieren</button><button id="syShow">Schlüssel anzeigen</button><button class="ghost" id="syOff">Trennen</button></div>`:`<p><b>Erstes Gerät:</b> neuen Schlüssel erzeugen.<br><b>Weiteres Gerät:</b> den Schlüssel vom ersten Gerät eingeben.</p><div class="row"><button class="hot" id="syNew">Neuen Schlüssel erzeugen</button></div><div class="row"><input id="syIn" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" style="flex:1 1 240px" aria-label="Sync-Schlüssel"><button class="cool" id="syJoin">Verbinden</button></div><p id="syMsg" class="mute"></p>`}</div>
  <div class="card"><h3>Fortschritt übertragen</h3><p class="mute">Von iPhone zum Fire HD und zurück: Code kopieren, auf dem anderen Gerät einfügen. Sterne und Rekorde werden zusammengeführt, das Beste bleibt.</p><div class="row"><button class="cool" id="cpy">Code kopieren</button></div><textarea id="code" placeholder="Code hier einfügen" aria-label="Übertragungs-Code"></textarea><div class="row"><button class="hot" id="imp">Code übernehmen</button><span id="impMsg" class="mute"></span></div>
  <hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><button id="rst" class="ghost">Fortschritt zurücksetzen</button></div></div>`}
@@ -396,13 +443,13 @@ function initSet(){setSy(syState);
  if($('#syJoin'))$('#syJoin').onclick=()=>{const k=normKey($('#syIn').value);if(k.replace(/-/g,'').length<20){$('#syMsg').textContent='Der Schlüssel ist zu kurz.';return}on(k)};
  if($('#syNow'))$('#syNow').onclick=()=>syncNow();
  if($('#syShow'))$('#syShow').onclick=()=>showKey(false);
- if($('#syOff'))$('#syOff').onclick=()=>{const b=modal('<h2>Sync trennen?</h2><p>Dieses Gerät synchronisiert dann nicht mehr. Dein Fortschritt bleibt hier und in der Cloud erhalten. Mit demselben Schlüssel kannst du dich jederzeit wieder verbinden.</p><div class="row"><button class="hot" id="syOffY">Trennen</button><button data-close>Abbrechen</button></div>');b.querySelector('#syOffY').onclick=()=>{SY={key:'',last:0};saveSY();setSy('aus');closeModal();render()}};document.querySelectorAll('.seg[data-k]').forEach(sg=>sg.onclick=e=>{const b=e.target.closest('button');if(!b)return;let v=b.dataset.val;const k=sg.dataset.k;S.set[k]=k==='tol'?+v:(v==='true'?true:v==='false'?false:v);save();render()});
+ if($('#syOff'))$('#syOff').onclick=()=>{const b=modal('<h2>Sync trennen?</h2><p>Dieses Gerät synchronisiert dann nicht mehr. Dein Fortschritt bleibt hier und in der Cloud erhalten. Mit demselben Schlüssel kannst du dich jederzeit wieder verbinden.</p><div class="row"><button class="hot" id="syOffY">Trennen</button><button data-close>Abbrechen</button></div>');b.querySelector('#syOffY').onclick=()=>{SY={key:'',last:0};saveSY();setSy('aus');closeModal();render()}};document.querySelectorAll('.seg[data-k]').forEach(sg=>sg.onclick=e=>{const b=e.target.closest('button');if(!b)return;let v=b.dataset.val;const k=sg.dataset.k;S.set[k]=k==='tol'||k==='goal'?+v:(v==='true'?true:v==='false'?false:v);save();render()});
+ $('#calN').onclick=e=>calNoise(e.target);$('#calL').onclick=()=>calLat();
  $('#lat').oninput=e=>{S.set.lat=+e.target.value;$('#latV').textContent=S.set.lat+' ms';save()};
  $('#key').onchange=e=>{S.set.key=e.target.value;save()};
  $('#cpy').onclick=()=>{const c=makeCode();S.lastBak=Date.now();S.pend=0;save();$('#code').value=c;$('#code').select();(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>$('#impMsg').textContent='Kopiert!',()=>$('#impMsg').textContent='Markiert – jetzt kopieren.')};
  $('#imp').onclick=()=>{try{const t=$('#code').value.trim();if(!t.startsWith('HH1:'))throw 0;const v=JSON.parse(decodeURIComponent(escape(atob(t.slice(4)))));
-  for(const k of['stars','best'])for(const id in v[k]||{})S[k][id]=Math.max(S[k][id]||0,v[k][id]);
-  for(const k of['practiced','done','open'])Object.assign(S[k],v[k]||{});S.check=S.check||!!v.check;save();renderNav();$('#impMsg').textContent='Übernommen ✓'}catch(e){$('#impMsg').textContent='Code ungültig.'}};
+  mergeProg(v);save();renderNav();$('#impMsg').textContent='Übernommen ✓'}catch(e){$('#impMsg').textContent='Code ungültig.'}};
  $('#rst').onclick=()=>{const b=modal('<h2>Wirklich zurücksetzen?</h2><p>Alle Sterne, Rekorde und Freischaltungen auf diesem Gerät werden gelöscht.</p><div class="row"><button class="hot" id="rstY">Ja, löschen</button><button data-close>Abbrechen</button></div>');b.querySelector('#rstY').onclick=()=>{const set=S.set;S=JSON.parse(JSON.stringify(DEF));S.set=set;S.view='set';save();closeModal();renderNav();render()}}}
 
 /* ---------- Aufnahme ---------- */
@@ -412,14 +459,15 @@ function recHTML(id){const r=RECS[id];if(!r)return'';const t=r.at.toLocaleTimeSt
 
 /* ---------- Spiel ---------- */
 let G=null,wake=null;const cv=$('#cv'),cx=cv.getContext('2d');
-const MODE={demo:'Anhören',practice:'Üben',perform:'Auftritt'};
-async function startGame(it,mode){actx();if(mode!=='demo'&&!(await startMic()))return;
- const tp=(S.tempo[it.id]||100)/100,spb=60/(it.bpm*tp);
- G={it,mode,spb,len:it.len,notes:it.notes.map(n=>({...n})),score:0,combo:0,maxc:0,fx:[],pops:[],last:ac.currentTime,paused:false,used:new Set(it.notes.flatMap(n=>n.tabs.map(x=>x.hole)))};
+const MODE={demo:'Anhören',practice:'Üben',perform:'Auftritt',jam:'Jam'};
+async function startGame(it,mode,opt={}){actx();if(mode!=='demo'&&!(await startMic()))return;
+ const tp=(S.tempo[it.id]||100)/100,spb=60/(it.bpm*tp),Rg=opt.range||null;let src=it.notes,len=it.len,off=0;
+ if(Rg){off=Rg[0];src=it.notes.filter(n=>n.start>=Rg[0]&&n.start<Rg[1]).map(n=>({...n,start:n.start-Rg[0]}));len=Rg[1]-Rg[0]}
+ G={it,mode,spb,len,section:Rg,off,notes:src.map(n=>({...n})),score:0,combo:0,maxc:0,fx:[],pops:[],last:ac.currentTime,paused:false,used:new Set(it.notes.flatMap(n=>n.tabs.map(x=>x.hole)))};
  const now=ac.currentTime;
  if(mode==='practice'){G.pt=-3;G.sched=null}
- else{G.start=now+.3+4*spb;G.sched={next:-4,end:Math.ceil(it.len/4)*4,o:{backing:it.backing&&S.set.backing,metro:S.set.metro}};G.ni=0}
- $('#gTitle').textContent=it.title+' · '+MODE[mode];$('#gHear').style.display=mode==='practice'?'':'none';$('#gPause').textContent='Pause';
+ else{G.start=now+.3+4*spb;G.sched={next:-4,end:Math.ceil(len/4)*4,o:{backing:it.backing&&S.set.backing,metro:S.set.metro,style:it.groove,off}};G.ni=0}
+ $('#gTitle').textContent=it.title+' · '+MODE[mode]+(Rg?` · Takt ${Rg[0]/4+1}–${Math.ceil(Rg[1]/4)}`:'');$('#gHear').style.display=mode==='practice'?'':'none';$('#gPause').textContent='Pause';
  $('#game').classList.add('show');resize();try{wake=await navigator.wakeLock.request('screen')}catch(e){}
  G.rec=mode!=='demo'?startRec():null;
  requestAnimationFrame(frame)}
@@ -427,10 +475,11 @@ function resize(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRat
 addEventListener('resize',()=>{if(G)resize()});
 function schedule(){const s=G.sched;if(!s)return;while(s.next<s.end&&G.start+s.next*G.spb<ac.currentTime+.15){const t=G.start+s.next*G.spb;beatSounds(s.next,t,G.spb,s.o);s.next++}
  if(G.mode==='demo')while(G.ni<G.notes.length&&G.start+G.notes[G.ni].start*G.spb<ac.currentTime+.15){const n=G.notes[G.ni];for(const x of n.tabs)tone(x.midi+keyOff(),G.start+n.start*G.spb,Math.max(.12,n.dur*G.spb*.92),n.tabs.length>1?.09:.16);G.ni++}}
-function hit(n,j){n.res=j;G.combo++;G.maxc=Math.max(G.maxc,G.combo);const mult=Math.min(4,1+Math.floor(G.combo/8));G.score+=(j==='perfect'?100:70)*mult;G.pops.push({txt:j==='perfect'?'PERFEKT':'GUT',c:j==='perfect'?'#ffd23f':'#43f59a',t:0});for(const x of n.tabs)for(let k=0;k<14;k++)G.fx.push({h:x.hole,vx:(Math.random()-.5)*260,vy:-Math.random()*320-80,life:.6,c:x.bend?'#ff3fb4':x.draw?'#ff8a1f':'#2fb8ff'})}
+function hit(n,j){n.res=j;G.combo++;G.maxc=Math.max(G.maxc,G.combo);const mult=Math.min(4,1+Math.floor(G.combo/8));G.score+=(j==='perfect'?100:70)*mult;G.pops.push(G.combo===16&&G.mode==='perform'?{txt:'BLUES POWER!',c:'#ff8a1f',t:-.3}:{txt:j==='perfect'?'PERFEKT':'GUT',c:j==='perfect'?'#ffd23f':'#43f59a',t:0});for(const x of n.tabs)for(let k=0;k<14;k++)G.fx.push({h:x.hole,vx:(Math.random()-.5)*260,vy:-Math.random()*320-80,life:.6,c:x.bend?'#ff3fb4':x.draw?'#ff8a1f':'#2fb8ff'})}
 function miss(n){n.res='miss';G.combo=0;G.pops.push({txt:'DANEBEN',c:'#ff4d5e',t:0})}
 function frame(){if(!G)return;const now=ac.currentTime,dt=Math.min(.1,now-G.last);G.last=now;if(G.paused){requestAnimationFrame(frame);return}
- const m=G.mode==='demo'?null:detect();G.det=m;let t,cur=null;
+ const m=G.mode==='demo'?null:detect();G.det=m;let t,cur=null;if(G.mode!=='demo')addTime(dt);
+ if(G.mode==='jam'){jamTick(m,now,dt);requestAnimationFrame(frame);return}
  if(G.mode==='practice'){cur=G.notes.find(n=>!n.res);G.pt+=dt/G.spb;G.wait=false;if(cur&&G.pt>=cur.start){G.pt=cur.start;G.wait=true}
   if(cur&&now>(G.mute||0)&&G.pt>cur.start-.3&&matchNote(cur,m)){cur.acc=(cur.acc||0)+dt;if(cur.acc>=.12){hit(cur,'perfect');G.wait=false}}else if(cur)cur.acc=0;
   t=G.pt;if(!cur&&t>G.len+.5)return finish()}
@@ -445,7 +494,7 @@ function frame(){if(!G)return;const now=ac.currentTime,dt=Math.min(.1,now-G.last
  $('#gScore').textContent=G.mode==='perform'?G.score:'';$('#gCombo').textContent=G.mode==='perform'&&G.combo>1?G.combo+'er Combo ×'+Math.min(4,1+Math.floor(G.combo/8)):'';
  const ctr=$('#gCenter');
  if(G.mode!=='practice'&&t<0){ctr.innerHTML=`<div class="cd">${Math.ceil(-t)}</div>`}
- else if(G.mode==='practice'&&G.wait&&cur){ctr.innerHTML=`<div class="wait">Spiele <span class="gem ${gemCls(cur.tabs[0])}">${cur.tabs.map(x=>x.t).join(' ')}</span> · ${cur.tabs.length>1?'Akkord':tabWord(cur.tabs[0])}</div>`}
+ else if(G.mode==='practice'&&G.wait&&cur){ctr.innerHTML=`<div class="wait">Spiele <span class="gem ${gemCls(cur.tabs[0])}">${cur.tabs.map(x=>x.t).join(' ')}</span> · ${cur.tabs.length>1?'Akkord':tabWord(cur.tabs[0])}${centHint(cur,m)}</div>`}
  else ctr.innerHTML='';
  draw(t,dt);requestAnimationFrame(frame)}
 function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)}
@@ -454,6 +503,7 @@ function draw(t,dt){const r=cv.getBoundingClientRect(),W=r.width,H=r.height,lw=W
  for(let i=0;i<10;i++){const u=G.used.has(i+1);cx.fillStyle=u?(i%2?'#ffffff0d':'#ffffff16'):'#00000055';cx.fillRect(i*lw,0,lw,H);cx.fillStyle=u?'#7a5cff55':'#ffffff10';cx.fillRect(i*lw,0,1,H)}
  // Beat-Linien
  cx.fillStyle='#ffffff14';for(let b=Math.floor(t);b<t+H/ppb+1;b++){const y=hy-(b-t)*ppb;if(y<0)break;if(b>=0)cx.fillRect(0,y,W,b%4===0?2:1)}
+ if(G.mode==='perform'&&G.combo>=16){const a=.16+.08*Math.sin(performance.now()/110),fg=cx.createLinearGradient(0,hy,0,hy-H*.7);fg.addColorStop(0,`rgba(255,110,30,${a})`);fg.addColorStop(1,'rgba(255,110,30,0)');cx.fillStyle=fg;cx.fillRect(0,0,W,hy)}
  const gl=cx.createLinearGradient(0,hy-6,0,hy+6);gl.addColorStop(0,'#ff5f1f00');gl.addColorStop(.5,'#ffd23f');gl.addColorStop(1,'#ff5f1f00');cx.fillStyle=gl;cx.fillRect(0,hy-6,W,12);
  // Empfänger
  const rad=Math.min(lw*.36,22);for(let i=0;i<10;i++){const x=(i+.5)*lw,me=G.detTab&&G.detTab.hole===i+1,tg=G.cur&&G.cur.tabs.some(z=>z.hole===i+1);cx.beginPath();cx.arc(x,hy,rad,0,7);cx.lineWidth=3;cx.strokeStyle=me?(G.cur&&matchNote(G.cur,G.det)?'#43f59a':'#ffffff'):tg?'#ffd23f':'#ffffff40';if(me){cx.shadowColor=cx.strokeStyle;cx.shadowBlur=18}cx.stroke();cx.shadowBlur=0}
@@ -469,22 +519,111 @@ function draw(t,dt){const r=cv.getBoundingClientRect(),W=r.width,H=r.height,lw=W
  // Effekte
  G.fx=G.fx.filter(p=>(p.life-=dt)>0);for(const p of G.fx){p.x=(p.x??(p.h-.5)*lw)+p.vx*dt;p.y=(p.y??hy)+p.vy*dt;p.vy+=700*dt;cx.globalAlpha=Math.max(0,p.life/.6);cx.fillStyle=p.c;cx.fillRect(p.x-2,p.y-2,4,4)}cx.globalAlpha=1;
  G.pops=G.pops.filter(p=>(p.t+=dt)<.7).slice(-1);for(const p of G.pops){cx.globalAlpha=1-p.t/.7;cx.font=`${Math.round(28+p.t*20)}px Bungee,sans-serif`;cx.fillStyle=p.c;cx.shadowColor=p.c;cx.shadowBlur=20;cx.fillText(p.txt,W/2,hy*.45-p.t*40);cx.shadowBlur=0}cx.globalAlpha=1}
-function stopGame(){if(!G)return;const g=G;g.recP=stopRec(g.rec,g.it.id,g.mode).then(r=>{if(!r)return;if(S.view==='k'+g.it.ch)render();const ph=document.querySelector('#recSlot');if(ph)ph.innerHTML=recHTML(g.it.id)});G=null;$('#game').classList.remove('show');$('#gCenter').innerHTML='';if(wake){wake.release().catch(()=>{});wake=null}if(ac&&ac.state==='suspended')ac.resume()}
-function finish(){const g=G,it=g.it,mode=g.mode;stopGame();
- if(mode==='demo'){return modal(`<h2>${it.title}</h2><p>So klingt es. Jetzt du!</p><div class="row"><button class="cool" id="rP">Üben</button><button class="hot" id="rA">Auftritt</button><button data-close>Zurück</button></div>`),bindRes(it)}
- if(mode==='practice'){S.practiced[it.id]=true;save();render();modal(`<h2>Geübt!</h2><p>Alle ${g.notes.length} Töne von „${it.title}“ getroffen. Für Sterne geht’s jetzt in den Auftritt – mit Tempo und Timing.</p><div id="recSlot"><p class="mute">Aufnahme wird vorbereitet …</p></div><div class="row"><button class="hot" id="rA">Auftritt</button><button class="cool" id="rP">Nochmal üben</button><button data-close>Zurück</button></div>`);return bindRes(it)}
- const p=g.notes.filter(n=>n.res==='perfect').length,gd=g.notes.filter(n=>n.res==='good').length,ms=g.notes.length-p-gd,acc=(p+gd*.8)/g.notes.length,st=acc>=.9?3:acc>=.75?2:acc>=.5?1:0;
- const nb=g.score>(S.best[it.id]||0),prev=S.stars[it.id]||0;S.stars[it.id]=Math.max(prev,st);if(st>prev)gain();if(nb)S.best[it.id]=g.score;save();renderNav();render();
- const nx=ORDER[ORDER.indexOf(it)+1],unl=st>=2&&prev<2&&nx;
- modal(`${st>prev?'<p class="done" style="margin:0">Neuer Stern! Denk an dein Backup.</p>':''}<h2>${st>=2?'Stark gespielt!':st===1?'Gut dabei!':'Weiter üben!'}</h2><div class="bigstars">${[1,2,3].map(i=>i<=st?'<b>★</b>':'★').join('')}</div><div class="res"><div><b style="color:var(--gold)">${p}</b>Perfekt</div><div><b style="color:var(--ok)">${gd}</b>Gut</div><div><b style="color:var(--bad)">${ms}</b>Daneben</div></div><p>${Math.round(acc*100)} % Treffer · Punkte <b>${g.score}</b>${nb?' · <b style="color:var(--gold)">neuer Rekord!</b>':''} · beste Combo ${g.maxc}</p>${unl?`<p class="done">Freigeschaltet: ${nx.title}</p>`:''}${st<2?'<p class="mute">Tipp: Tempo auf 80 % oder 60 % stellen, das zählt genauso.</p>':''}<div id="recSlot"><p class="mute">Aufnahme wird vorbereitet …</p></div><div class="row">${st>prev?'<button class="hot" id="rB">Backup sichern</button>':''}<button class="hot" id="rA">Nochmal</button><button class="cool" id="rP">Üben</button><button data-close>Zurück</button></div>`);bindRes(it)}
-function bindRes(it){const b=$('#mbox');const a=b.querySelector('#rA'),p=b.querySelector('#rP');if(a)a.onclick=()=>{closeModal();startGame(it,'perform')};if(p)p.onclick=()=>{closeModal();startGame(it,'practice')};const k=b.querySelector('#rB');if(k)k.onclick=()=>backup()}
-$('#gExit').onclick=()=>stopGame();
+function stopGame(){if(!G)return;const g=G;g.recP=stopRec(g.rec,g.it.id,g.mode).then(r=>{if(!r)return;if(S.view==='k'+g.it.ch||S.view==='jam')render();const ph=document.querySelector('#recSlot');if(ph)ph.innerHTML=recHTML(g.it.id)});G=null;$('#game').classList.remove('show');$('#gCenter').innerHTML='';if(wake){wake.release().catch(()=>{});wake=null}if(ac&&ac.state==='suspended')ac.resume()}
+function heat(g){return`<div class="heat" aria-label="Verlauf: gold perfekt, grün gut, rot daneben">${g.notes.map(n=>`<i style="flex:${n.dur};background:${n.res==='perfect'?'var(--gold)':n.res==='good'?'var(--ok)':'var(--bad)'}"></i>`).join('')}</div>`}
+function worst(g){let best=null,bm=0;for(let s0=0;s0<g.len;s0+=4){const e0=Math.min(g.len,s0+8),m=g.notes.filter(n=>n.res==='miss'&&n.start>=s0&&n.start<e0).length;if(m>bm){bm=m;best=[s0,e0]}}return best}
+const recSlot='<div id="recSlot"><p class="mute">Aufnahme wird vorbereitet …</p></div>';
+function finish(){const g=G,it=g.it,mode=g.mode;stopGame();save();
+ if(mode==='jam'){const q=g.allT>1?Math.round(100*g.inT/g.allT):0;modal(`<h2>Jam beendet</h2><div class="res"><div><b>${fmtClock(g.allT)}</b>gespielt</div><div><b style="color:var(--gold)">${q}%</b>Blues-Töne</div><div><b>${g.trail.length}</b>Töne</div></div><p class="mute">${q>=80?'Sehr bluesig – fast alles aus der Tonleiter!':q>=50?'Gut dabei. Bleib öfter auf −2, −3\' und −4.':'Probier die goldenen Töne von der Tonleiter-Karte.'}</p>${recSlot}<div class="row"><button class="hot" id="rJ">Weiter jammen</button><button data-close>Zurück</button></div>`);$('#mbox').querySelector('#rJ').onclick=()=>{closeModal();startJam()};return}
+ if(mode==='demo'){modal(`<h2>${it.title}</h2><p>So klingt es. Jetzt du!</p><div class="row"><button class="cool" id="rP">Üben</button><button class="hot" id="rA">Auftritt</button><button data-close>Zurück</button></div>`);return bindRes(it)}
+ if(mode==='practice'){if(g.section){modal(`<h2>Stelle geübt</h2><p>Takt ${g.section[0]/4+1}–${Math.ceil(g.section[1]/4)} sitzt im Übungsmodus. Jetzt im Tempo?</p>${recSlot}<div class="row"><button class="hot" id="rT">Stelle im Tempo</button><button class="cool" id="rS">Nochmal üben</button><button id="rA">Ganzes Lied</button><button data-close>Zurück</button></div>`);return bindRes(it,g.section)}
+  S.practiced[it.id]=true;save();render();modal(`<h2>Geübt!</h2><p>Alle ${g.notes.length} Töne von „${it.title}“ getroffen. Für Sterne geht’s jetzt in den Auftritt – mit Tempo und Timing.</p>${recSlot}<div class="row"><button class="hot" id="rA">Auftritt</button><button class="cool" id="rP">Nochmal üben</button><button data-close>Zurück</button></div>`);return bindRes(it)}
+ const p=g.notes.filter(n=>n.res==='perfect').length,gd=g.notes.filter(n=>n.res==='good').length,ms=g.notes.length-p-gd,acc=(p+gd*.8)/Math.max(1,g.notes.length),st=acc>=.9?3:acc>=.75?2:acc>=.5?1:0;
+ S.maxc=Math.max(S.maxc||0,g.maxc);
+ if(g.section){save();modal(`<h2>Stelle: ${Math.round(acc*100)} %</h2>${heat(g)}<p>${acc>=.9?'Sitzt! Jetzt das ganze Lied.':'Noch einmal – oder erst langsam üben.'}</p>${recSlot}<div class="row"><button class="hot" id="rT">Stelle nochmal</button><button class="cool" id="rS">Stelle üben</button><button id="rA">Ganzes Lied</button><button data-close>Zurück</button></div>`);return bindRes(it,g.section)}
+ const nb=g.score>(S.best[it.id]||0),prev=S.stars[it.id]||0;S.stars[it.id]=Math.max(prev,st);if(st>prev)gain();if(nb)S.best[it.id]=g.score;
+ S.hist[it.id]=(S.hist[it.id]||[]).concat([[Date.now(),Math.round(acc*100)]]).slice(-20);save();renderNav();render();
+ const nx=ORDER[ORDER.indexOf(it)+1],unl=st>=2&&prev<2&&nx,ws=ms?worst(g):null,h=S.hist[it.id],prevAcc=h.length>1?h[h.length-2][1]:null;
+ modal(`${st>prev?'<p class="done" style="margin:0">Neuer Stern!</p>':''}<h2>${st>=2?'Stark gespielt!':st===1?'Gut dabei!':'Weiter üben!'}</h2><div class="bigstars">${[1,2,3].map(i=>i<=st?'<b>★</b>':'★').join('')}</div><div class="res"><div><b style="color:var(--gold)">${p}</b>Perfekt</div><div><b style="color:var(--ok)">${gd}</b>Gut</div><div><b style="color:var(--bad)">${ms}</b>Daneben</div></div>${heat(g)}<p>${Math.round(acc*100)} % Treffer${prevAcc!=null?` <span class="mute">(vorher ${prevAcc} %)</span>`:''} · Punkte <b>${g.score}</b>${nb?' · <b style="color:var(--gold)">neuer Rekord!</b>':''} · beste Combo ${g.maxc}</p>${unl?`<p class="done">Freigeschaltet: ${nx.title}</p>`:''}${ws?`<p class="mute">Die meisten Fehler: Takt ${ws[0]/4+1}–${Math.ceil(ws[1]/4)}. Übe gezielt nur diese Stelle.</p>`:''}${st<2&&!ws?'<p class="mute">Tipp: Tempo auf 80 % oder 60 % stellen, das zählt genauso.</p>':''}${recSlot}<div class="row">${ws?'<button class="cool" id="rS">Stelle üben</button><button id="rT">Stelle im Tempo</button>':''}<button class="hot" id="rA">Nochmal</button><button class="cool" id="rP">Üben</button>${st>prev&&!SY.key?'<button id="rB">Backup sichern</button>':''}<button data-close>Zurück</button></div>`);bindRes(it,ws)}
+function bindRes(it,range){const b=$('#mbox'),on=(id,f)=>{const x=b.querySelector(id);if(x)x.onclick=()=>{closeModal();f()}};on('#rA',()=>startGame(it,'perform'));on('#rP',()=>startGame(it,'practice'));if(range){on('#rS',()=>startGame(it,'practice',{range}));on('#rT',()=>startGame(it,'perform',{range}))}const k=b.querySelector('#rB');if(k)k.onclick=()=>backup()}
+$('#gExit').onclick=()=>{if(G&&G.mode==='jam')finish();else{stopGame();save()}};
 $('#gPause').onclick=()=>{if(!G)return;G.paused=!G.paused;$('#gPause').textContent=G.paused?'Weiter':'Pause';if(G.mode!=='practice'){G.paused?ac.suspend():ac.resume()}if(!G.paused)G.last=ac.currentTime;$('#gCenter').innerHTML=G.paused?'<div class="wait">Pause</div>':''};
 $('#gHear').onclick=()=>{if(!G||!G.cur)return;for(const x of G.cur.tabs)tone(x.midi+keyOff(),ac.currentTime+.02,1,G.cur.tabs.length>1?.09:.16);G.mute=ac.currentTime+1.3};
 
+function centHint(cur,m){if(m==null||matchNote(cur,m))return'';const c=(m-(cur.tabs[0].midi+keyOff()))*100;return Math.abs(c)<200?`<br><small style="color:var(--gold)">${c<0?'etwas zu tief':'etwas zu hoch'} · ${Math.round(Math.abs(c))} Cent</small>`:''}
+
+/* ---------- Jam ---------- */
+const JAMS=[{id:'shuffle',n:'Shuffle',bpm:84},{id:'slow',n:'Slow Blues',bpm:60},{id:'boogie',n:'Boogie',bpm:100},{id:'train',n:'Dampflok',bpm:112}];
+const HINT={0:[2,3,4],5:[4,5,6],7:[1,4,8]},CHN={0:'I',5:'IV',7:'V'};
+const inScale=m=>[0,3,5,6,7,10].includes(((Math.round(m)-keyOff()-67)%12+12)%12);
+const g2=t=>`<span class="gem ${gemCls(parseTab(t))}" style="min-width:0;height:26px;font-size:15px">${t}</span>`;
+function jamHTML(){const j=S.jam;return`<div class="chap"><span class="num">J</span><div><h2>Jam-Session</h2><p>Spiel frei zur Band – ohne Noten, ohne Fehler. Was du spielst, steigt als Leuchtspur auf. Töne aus der G-Blues-Tonleiter leuchten golden, und die goldenen Ringe zeigen die Löcher, die gerade zum Akkord passen.</p></div></div>
+ <div class="grid"><div class="card"><h3>Groove wählen</h3><span class="seg" id="jStyle">${JAMS.map(x=>`<button data-st="${x.id}" class="${j.style===x.id?'act':''}">${x.n}</button>`).join('')}</span><div class="set" style="margin-top:14px"><label>Tempo<small><b id="jBpmV">${j.bpm} BPM</b></small></label><input type="range" id="jBpm" min="50" max="140" step="2" value="${j.bpm}" aria-label="Tempo"></div><div class="row"><button class="hot" id="jGo">Jam starten</button>${RECS.jam?'<button data-rec="jam">Letzte Jam anhören</button>':''}</div><p class="mute">Bisher gejammt: ${fmtMin(S.jamSec||0)}</p></div>
+ <div class="card"><h3>Töne, die immer passen</h3><p>G-Blues-Tonleiter auf der C-Harp:</p><p>${"-1 -2'' -2 -3' 4 -4' -4 -5 6".split(' ').map(g2).join(' ')}</p><h3 style="font-size:20px;margin-top:14px">Passend zum Akkord</h3><div class="legend"><b>I · G</b><span>${['-2','-3','-4'].map(g2).join(' ')}</span><b>IV · C</b><span>${['4','5','6'].map(g2).join(' ')}</span><b>V · D</b><span>${['-1','-4','-8'].map(g2).join(' ')}</span></div><p class="mute" style="font-size:14px">Mit Kopfhörern hört das Mikro nur dich – dann stimmt auch die Blues-Quote.</p></div></div>`}
+function initJam(){$('#jStyle').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=JAMS.find(j=>j.id===b.dataset.st);S.jam={style:x.id,bpm:x.bpm};save();render()};$('#jBpm').oninput=e=>{S.jam.bpm=+e.target.value;$('#jBpmV').textContent=S.jam.bpm+' BPM';save()};$('#jGo').onclick=()=>startJam()}
+async function startJam(){actx();if(!(await startMic()))return;const j=S.jam,spb=60/j.bpm,now=ac.currentTime;
+ G={it:{id:'jam',title:'Jam-Session',ch:0},mode:'jam',spb,len:1e9,notes:[],score:0,combo:0,maxc:0,fx:[],pops:[],last:now,paused:false,used:new Set([1,2,3,4,5,6,7,8,9,10]),trail:[],inT:0,allT:0,start:now+.3+4*spb};
+ G.sched={next:-4,end:1e9,o:{backing:true,metro:false,style:j.style,off:0}};
+ $('#gTitle').textContent='Jam · '+JAMS.find(x=>x.id===j.style).n+' · '+j.bpm+' BPM';$('#gHear').style.display='none';$('#gPause').textContent='Pause';$('#game').classList.add('show');resize();try{wake=await navigator.wakeLock.request('screen')}catch(e){}G.rec=startRec();requestAnimationFrame(frame)}
+function jamTick(m,now,dt){schedule();const t=(now-G.start)/G.spb,det=m!=null?nearest(m):null;G.detTab=det;
+ if(t>=0&&det){G.allT+=dt;S.jamSec=(S.jamSec||0)+dt;const ins=inScale(m);if(ins)G.inT+=dt;const l=G.trail.at(-1);if(l&&l.tab===det.t&&now-l.t1<.12)l.t1=now;else G.trail.push({tab:det.t,hole:det.hole,c:det.bend?'#ff3fb4':det.draw?'#ff8a1f':'#2fb8ff',ins,t0:now,t1:now})}
+ const ch=t>=0?PROG[Math.floor(t/4)%12]:0;G.chord=ch;
+ $('#gDet').textContent=det?'Du: '+det.t:'Du: –';$('#gDet').style.color=det&&inScale(m)?'var(--gold)':'';
+ $('#gScore').textContent=G.allT>1?Math.round(100*G.inT/G.allT)+'% Blues':'';$('#gCombo').textContent=t>=0?`Takt ${Math.floor(t/4)%12+1}/12 · ${CHN[ch]} · ${NN[(((43+keyOff()+ch)%12)+12)%12]}`:'';
+ $('#gCenter').innerHTML=t<0?`<div class="cd">${Math.ceil(-t)}</div>`:'';drawJam(t,dt,now)}
+function drawJam(t,dt,now){const r=cv.getBoundingClientRect(),W=r.width,H=r.height,lw=W/10,hy=H-58,pps=Math.max(120,H*.45);cx.clearRect(0,0,W,H);
+ const bg=cx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#05030c');bg.addColorStop(.6,'#1a0a2e');bg.addColorStop(1,'#3a0f2a');cx.fillStyle=bg;cx.fillRect(0,0,W,H);
+ const hint=HINT[G.chord]||[];for(let i=0;i<10;i++){cx.fillStyle=hint.includes(i+1)?'#ffd23f12':i%2?'#ffffff08':'#ffffff10';cx.fillRect(i*lw,0,lw,H);cx.fillStyle='#ffffff14';cx.fillRect(i*lw,0,1,H)}
+ const beat=t>=0?t%1:0;cx.fillStyle=`rgba(255,210,63,${.25*(1-beat)})`;cx.fillRect(0,hy-3,W,6);
+ G.trail=G.trail.filter(s=>hy-(now-s.t1)*pps>-30);cx.textAlign='center';cx.textBaseline='middle';cx.font='700 14px "Barlow Condensed",sans-serif';
+ for(const s of G.trail){const x=(s.hole-.5)*lw,y0=hy-(now-s.t0)*pps,y1=hy-(now-s.t1)*pps,h=Math.max(8,y0-y1);cx.shadowColor=s.ins?'#ffd23f':s.c;cx.shadowBlur=s.ins?22:8;cx.fillStyle=s.ins?'#ffd23f':s.c+'aa';rr(x-lw*.3,y1,lw*.6,h,8);cx.fill();cx.shadowBlur=0;if(h>16){cx.fillStyle=s.ins?'#1a0b00':'#fff';cx.fillText(s.tab,x,y1+Math.min(h/2,12))}}
+ const rad=Math.min(lw*.36,22);for(let i=0;i<10;i++){const x=(i+.5)*lw,me=G.detTab&&G.detTab.hole===i+1;cx.beginPath();cx.arc(x,hy,rad,0,7);cx.lineWidth=3;cx.strokeStyle=me?'#fff':hint.includes(i+1)?'#ffd23f':'#ffffff30';if(me||hint.includes(i+1)){cx.shadowColor=cx.strokeStyle;cx.shadowBlur=me?20:10}cx.stroke();cx.shadowBlur=0}
+ cx.font='700 15px "Barlow Condensed",sans-serif';for(let i=0;i<10;i++){const x=(i+.5)*lw;cx.fillStyle=hint.includes(i+1)?'#ffd23f':'#d9dde6';rr(x-lw*.38,hy+26,lw*.76,24,5);cx.fill();cx.fillStyle='#1b1233';cx.fillText(i+1,x,hy+39)}}
+
+/* ---------- Gehörtraining ---------- */
+const EAR=[{n:'Zwei Töne',d:'Mitte, nur Nachbarn',pool:'4 -4 5 -5 6',len:2},{n:'Drei Töne',d:'Mitte bis Loch 7',pool:'4 -4 5 -5 6 -6 -7 7',len:3},{n:'Blues-Licks',d:'2. Position, 4 Töne',pool:'-2 -3 -4 4 5 -5 6',len:4},{n:'Mit Bendings',d:"−3' und −4' dabei",pool:"-2 -3' -4' -4 4 5 6",len:4}].map(l=>({...l,tabs:l.pool.split(' ').map(parseTab).sort((a,b)=>a.midi-b.midi)}));
+let E=null;const ROUNDS=10;
+const earUnl=i=>i===0||(S.ear[i-1]||0)>=7;
+function earHTML(){const lv=E?E.lvl:Math.max(0,...EAR.map((_,i)=>earUnl(i)?i:0));return`<div class="chap"><span class="num">G</span><div><h2>Gehörtraining</h2><p>Harp Hero spielt dir eine kurze Tonfolge vor – du spielst sie nach, ohne Noten. So lernst du, Licks von Platten und Mitmusikern herauszuhören. 7 von 10 Punkten schalten die nächste Stufe frei.</p></div></div>
+ <div class="card"><div class="row" style="margin-top:0"><span class="seg" id="eLvl">${EAR.map((l,i)=>`<button data-l="${i}" class="${i===lv?'act':''}" ${earUnl(i)?'':'disabled'}>${i+1} ${l.n}</button>`).join('')}</span></div><p class="mute" id="eDesc"></p><div id="eArea"></div></div>`}
+function initEar(){const lv=+($('#eLvl .act')||{dataset:{l:0}}).dataset.l;E={lvl:lv,active:false};$('#eLvl').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;E={lvl:+b.dataset.l,active:false};render()};drawEar()}
+function drawEar(){const el=$('#eArea');if(!el||!E)return;const L=EAR[E.lvl];$('#eDesc').textContent=`${L.d} · Bestwert: ${S.ear[E.lvl]||0} / ${ROUNDS}`;
+ if(!E.active){el.innerHTML=`<p>Töne in dieser Stufe: ${L.tabs.map(x=>g2(x.t)).join(' ')}</p>${E.final!=null?`<p class="big" style="font-size:34px">${E.final} / ${ROUNDS}</p><p>${E.final>=9?'Goldenes Ohr!':E.final>=7?'Stark – nächste Stufe frei.':'Gut geübt. Nochmal?'}</p>`:''}<div class="row"><button class="hot" id="eGo">${E.final!=null?'Nochmal':'Training starten'}</button></div>`;$('#eGo').onclick=startEar;return}
+ const slots=E.seq.map((x,k)=>k<E.i||E.rev?`<span class="gem ${gemCls(x)} ${k<E.i?'':'dim'}" style="font-size:24px;height:52px;min-width:72px">${x.t}</span>`:`<span class="gem slot ${k===E.i&&E.phase==='play'?'nx':''}" style="font-size:24px;height:52px;min-width:72px">?</span>`).join(' ');
+ el.innerHTML=`<p class="mute">Runde ${Math.min(E.round+1,ROUNDS)} / ${ROUNDS} · Punkte <b style="color:var(--gold)">${E.score}</b></p><div class="row">${slots}</div><p id="eMsg" style="font-weight:700;min-height:1.5em">${E.msg||''}</p><p id="eDet" class="mute">Du: –</p><div class="row"><button class="cool" id="eRep">Nochmal hören</button>${E.phase==='done'?`<button class="hot" id="eNext">${E.round>=ROUNDS?'Ergebnis':'Nächste Runde'}</button>`:'<button id="eRev" class="ghost">Lösung zeigen</button>'}<button class="ghost" id="eStop">Beenden</button></div>`;
+ $('#eRep').onclick=playSeq;if($('#eRev'))$('#eRev').onclick=()=>{E.rev=true;E.msg='Lösung angezeigt – spiel sie trotzdem nach.';drawEar()};if($('#eNext'))$('#eNext').onclick=()=>{if(E.round>=ROUNDS)endEar();else newRound()};$('#eStop').onclick=()=>{E.active=false;E.final=null;drawEar()}}
+async function startEar(){actx();if(!(await startMic()))return;E={lvl:E.lvl,active:true,round:0,score:0,last:ac.currentTime};newRound();requestAnimationFrame(earLoop)}
+function newRound(){const L=EAR[E.lvl],T=L.tabs;let p=Math.floor(Math.random()*T.length);const q=[];for(let k=0;k<L.len;k++){if(k){let n;do{n=p+Math.floor(Math.random()*7)-3}while(n<0||n>=T.length||n===p);p=n}q.push(T[p])}
+ Object.assign(E,{seq:q,i:0,mist:0,rev:false,wrong:null,wt:0,held:0,counted:false,phase:'play',msg:'Hör zu …'});drawEar();playSeq()}
+function playSeq(){const a=actx(),t0=a.currentTime+.15;E.seq.forEach((x,k)=>tone(x.midi+keyOff(),t0+k*.6,.48,.18));E.mute=t0+E.seq.length*.6+.3;setTimeout(()=>{if(E&&E.active&&E.phase==='play'){E.msg='Jetzt du!';const m=$('#eMsg');if(m)m.textContent=E.msg}},(E.mute-a.currentTime)*1000)}
+function earLoop(){if(!E||!E.active||S.view!=='ear')return;const now=ac.currentTime,dt=Math.min(.1,now-E.last);E.last=now;addTime(dt);let m=detect();if(now<E.mute)m=null;
+ if(E.phase==='play'){const x=E.seq[E.i];if(m!=null&&matchTab(x,m)){E.held+=dt;if(E.held>=.12){E.i++;E.held=0;E.wrong=null;if(E.i>=E.seq.length)roundDone();else{E.msg='Richtig!';drawEar()}}}
+  else{E.held=0;const d=m!=null?nearest(m):null,lin=E.i>0&&m!=null&&matchTab(E.seq[E.i-1],m);if(d&&!lin){if(E.wrong===d.t){E.wt+=dt;if(E.wt>.25&&!E.counted){E.mist++;E.counted=true;E.msg=`${d.t} ist es nicht – nochmal hören?`;drawEar()}}else{E.wrong=d.t;E.wt=0;E.counted=false}}else if(!d){E.wrong=null;E.counted=false}}}
+ const el=$('#eDet');if(el){const d=m!=null?nearest(m):null;el.textContent=d?'Du: '+d.t:'Du: –'}
+ requestAnimationFrame(earLoop)}
+function roundDone(){const pts=E.rev?0:E.mist===0?1:E.mist<=2?.5:0;E.score+=pts;E.round++;E.phase='done';E.msg=pts===1?'Perfekt nachgespielt!':pts?'Geschafft – mit kleinen Umwegen.':'Geschafft, aber ohne Punkt.';tone(84,ac.currentTime+.05,.1,.08);drawEar()}
+function endEar(){const sc=E.score;S.ear[E.lvl]=Math.max(S.ear[E.lvl]||0,sc);if(sc>=7)gain();save();E.active=false;E.final=sc;render();drawEar()}
+
+/* ---------- Fortschritt ---------- */
+function badges(){const songs=ORDER.filter(i=>i.type==='song'),chDone=n=>CH[n-1].items.every(isDone),tot=Object.values(S.log).reduce((a,b)=>a+b,0),stars=Object.values(S.stars).reduce((a,b)=>a+b,0);
+ return[['Erster Ton','Einstiegs-Check oder erste Übung',S.check||Object.keys(S.done).length>0],['Wieder drin','Kapitel 1 komplett',chDone(1)],['Melodie-Macher','Kapitel 2 komplett',chDone(2)],['Cross Harp','Kapitel 4 komplett',chDone(4)],['Bend-Meister','Kapitel 5 komplett',chDone(5)],['Lagerfeuer','Kapitel 6 komplett',chDone(6)],['Bühnenreif','Kapitel 7 komplett',chDone(7)],
+ ['Perfektionist','Ein Lied mit 3 Sternen',songs.some(i=>S.stars[i.id]===3)],['Combo 25','25 Töne am Stück',(S.maxc||0)>=25],['Sternensammler','50 Sterne',stars>=50],['Alles Gold','Jedes Lied mit 3 Sternen',songs.every(i=>S.stars[i.id]===3)],
+ ['Dranbleiber','3 Tage am Stück geübt',streakMax()>=3],['Feuer & Flamme','7 Tage am Stück geübt',streakMax()>=7],['Dauerbrenner','5 Stunden Übungszeit',tot>=18000],['Jam-Session','10 Minuten frei gejammt',(S.jamSec||0)>=600],['Gutes Ohr','Gehörtraining Stufe 2 geschafft',(S.ear[1]||0)>=7],['Goldenes Ohr','Stufe 4 mit 8 Punkten',(S.ear[3]||0)>=8]]}
+function statsHTML(){const tot=Object.values(S.log).reduce((a,b)=>a+b,0),songs=ORDER.filter(i=>i.type==='song'),stars=Object.values(S.stars).reduce((a,b)=>a+b,0),goal=S.set.goal||10,days=[];
+ for(let k=13;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);days.push([d,(S.log[ds(d)]||0)/60])}const mx=Math.max(goal,...days.map(x=>x[1]));
+ const B=badges(),got=B.filter(b=>b[2]).length,rec=Object.entries(S.hist).flatMap(([id,h])=>h.map(e=>[id,...e])).sort((a,b)=>b[1]-a[1]).slice(0,8);
+ return`<div class="chap"><span class="num">F</span><div><h2>Dein Fortschritt</h2><p>Übungszeit zählt automatisch, sobald du spielst. ${SY.key?'Alles wird zwischen deinen Geräten synchronisiert.':''}</p></div></div>
+ <div class="kpis"><div><b>${streak()}</b>Tage Serie</div><div><b>${Math.floor((S.log[today()]||0)/60)}</b>Min. heute</div><div><b>${fmtMin(tot).replace(' Min.','m').replace(' Std. ','h ')}</b>gesamt</div><div><b style="color:var(--gold)">${stars}</b>von ${songs.length*3} Sternen</div></div>
+ <div class="grid" style="margin-top:14px"><div class="card"><h3>Letzte 14 Tage</h3><div class="bars">${days.map(([d,v])=>`<div title="${Math.round(v)} Min."><i style="height:${Math.max(v>0?4:0,v/mx*100)}%;${v>=goal?'background:linear-gradient(180deg,var(--gold),var(--draw))':''}"></i><span>${'SMDMDFS'[d.getDay()]}</span></div>`).join('')}</div><p class="mute" style="font-size:14px">Gold = Tagesziel von ${goal} Min. erreicht. Längste Serie: ${streakMax()} Tage.</p></div>
+ <div class="card"><h3>Kapitel</h3>${CH.map(c=>{const dn=c.items.filter(isDone).length;return`<div class="prow"><span>${c.n} ${c.short}</span><div class="meter"><i style="width:${dn/c.items.length*100}%;background:linear-gradient(90deg,var(--blow),var(--ok))"></i></div><span class="mute">${dn}/${c.items.length}</span></div>`}).join('')}<div class="prow"><span>Gehör</span><div class="meter"><i style="width:${EAR.filter((_,i)=>(S.ear[i]||0)>=7).length/EAR.length*100}%;background:linear-gradient(90deg,var(--bend),var(--gold))"></i></div><span class="mute">${EAR.filter((_,i)=>(S.ear[i]||0)>=7).length}/${EAR.length}</span></div></div></div>
+ <div class="card" style="margin-top:14px"><h3>Abzeichen · ${got} von ${B.length}</h3><div class="badges">${B.map(([n,d,ok])=>`<div class="bdg ${ok?'ok':''}"><b>${ok?'★':'☆'}</b><span>${n}</span><small>${d}</small></div>`).join('')}</div></div>
+ <div class="card" style="margin-top:14px"><h3>Letzte Auftritte</h3>${rec.length?rec.map(([id,ts,a])=>{const it=ORDER.find(x=>x.id===id);return it?`<div class="prow"><span>${it.title}</span><div class="meter"><i style="width:${a}%;background:${a>=90?'var(--gold)':a>=75?'var(--ok)':'var(--draw)'}"></i></div><span class="mute">${a} % · ${new Date(ts).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})}</span></div>`:''}).join(''):'<p class="mute">Noch keine Auftritte – spiel ein Lied im Auftritt-Modus.</p>'}</div>`}
+
+/* ---------- Kalibrierung ---------- */
+async function calNoise(btn){if(!(await startMic()))return;btn.disabled=true;btn.textContent='Bitte still sein …';const v=[],t0=performance.now();
+ await new Promise(res=>{const f=()=>{analyser.getFloatTimeDomainData(abuf);let r=0;for(let i=0;i<abuf.length;i++)r+=abuf[i]*abuf[i];v.push(Math.sqrt(r/abuf.length));performance.now()-t0<2000?requestAnimationFrame(f):res()};f()});
+ v.sort((a,b)=>a-b);const p90=v[Math.floor(v.length*.9)]||.002;S.set.floor=Math.min(.03,Math.max(.003,p90*3));S.set.sens='auto';save();render();modal(`<h2>Gemessen</h2><p>Raumgeräusch erfasst. Die Mikro-Empfindlichkeit steht jetzt auf <b>auto</b>, die Schwelle liegt bei ${S.set.floor.toFixed(3)}.</p><p class="mute">Wechselst du den Raum, einfach neu messen.</p><div class="row"><button class="hot" data-close>OK</button></div>`)}
+async function calLat(){if(!(await startMic()))return;modal('<h2>Latenz messen</h2><p>Lautsprecher an, Kopfhörer ab. Gleich ertönen 6 Pieptöne – bitte still sein.</p><p id="clMsg" class="mute">Messe …</p>');const a=actx(),sr=a.sampleRate,thr=Math.max(.02,(S.set.floor||.005)*4),res=[];
+ for(let k=0;k<6;k++){const T=a.currentTime+.35;tone(84,T,.12,.35);const d=await new Promise(r=>{const f=()=>{const now=a.currentTime;if(now>T+.7)return r(null);if(now>T){analyser.getFloatTimeDomainData(abuf);const N=abuf.length;for(let i=Math.max(0,N-Math.round((now-T)*sr));i<N;i++)if(Math.abs(abuf[i])>thr)return r(now-(N-i)/sr-T)}requestAnimationFrame(f)};f()});if(d!=null&&d>.004)res.push(d);const el=$('#clMsg');if(el)el.textContent=`Messe … ${k+1}/6`;await new Promise(r=>setTimeout(r,300))}
+ if(res.length<3){modal('<h2>Nicht gehört</h2><p>Das Mikro hat die Pieptöne nicht sicher erkannt. Lautstärke hochdrehen, Kopfhörer abziehen, für Ruhe sorgen und nochmal versuchen.</p><div class="row"><button class="hot" data-close>OK</button></div>');return}
+ res.sort((x,y)=>x-y);const rt=res[Math.floor(res.length/2)],out=a.outputLatency||0,inp=out>0?Math.max(0,rt-out):rt/2,lat=Math.min(300,Math.max(0,Math.round((inp+.03)*100)*10));S.set.lat=lat;save();render();
+ modal(`<h2>Latenz: ${lat} ms</h2><p>Gemessene Rundlaufzeit ${Math.round(rt*1000)} ms. Der Ausgleich ist eingestellt.</p><p class="mute">Fühlt sich das Timing im Auftritt trotzdem zu früh oder spät an, kannst du den Regler von Hand nachstellen.</p><div class="row"><button class="hot" data-close>OK</button></div>`)}
+
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
 function showKey(isNew){const b=modal(`<h2>${isNew?'Dein Sync-Schlüssel':'Sync-Schlüssel'}</h2><p>Gib diesen Schlüssel auf deinem anderen Gerät unter Einstellungen › Cloud-Sync ein. Bewahre ihn auf, z. B. in der Notizen-App: Wer ihn kennt, kann deinen Fortschritt sehen und ändern.</p><p style="font:700 22px ui-monospace,monospace;word-break:break-all;background:#120b24;padding:12px;border-radius:10px">${SY.key}</p><div class="row"><button class="cool" id="syCp">Kopieren</button><button class="hot" data-close>Fertig</button></div><p id="syCpM" class="mute"></p>`);b.querySelector('#syCp').onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(SY.key):Promise.reject()).then(()=>b.querySelector('#syCpM').textContent='Kopiert!',()=>b.querySelector('#syCpM').textContent='Bitte manuell markieren und kopieren.')}}
 renderNav();render();setSy(syState);syncNow();
-window.__HH={CH,ORDER,parseSeq,yin,nearest,S};
+window.__HH={CH,ORDER,parseSeq,yin,nearest,get S(){return S}};
 }
 </script>
 </body>
